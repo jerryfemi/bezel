@@ -5,17 +5,16 @@ import '../../app/theme/bezel_colors.dart';
 import '../../app/theme/bezel_type.dart';
 import '../projects/data/project_store.dart';
 import '../projects/state/projects_provider.dart';
-import '../projects/widgets/bezel_mark.dart';
-import 'new_project_tile.dart';
+import 'home_header.dart';
 import 'open_project.dart';
 import 'project_card.dart';
 
-/// Home: every saved project as a card, newest first, with "New project"
-/// as the first tile.
+/// Home: the cobalt header with New project, then every saved project as a
+/// card, newest first.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
-  static const _cardWidth = 260.0;
+  static const _cardWidth = 300.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,28 +23,18 @@ class HomePage extends ConsumerWidget {
     return Material(
       color: BezelColors.canvas,
       child: CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: HomeHeader(onNewProject: go.newProject)),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(40, 28, 40, 0),
-            child: Row(children: [
-              const BezelMark(size: 30),
+            padding: const EdgeInsets.fromLTRB(40, 34, 40, 16),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+              Text('Recent', style: BezelType.title.copyWith(fontSize: 16)),
               const SizedBox(width: 10),
-              Text('Bezel', style: BezelType.brand),
-            ]),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(40, 44, 40, 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Projects',
-                  style: BezelType.title.copyWith(fontSize: 28, letterSpacing: -0.6)),
-              const SizedBox(height: 6),
               Text(
                 ProjectStore.available
-                    ? 'Saved in this browser as you work.'
-                    : 'This browser is blocking storage, so projects won\'t be kept.',
-                style: BezelType.label.copyWith(color: BezelColors.textSecondary),
+                    ? 'Saved in this browser'
+                    : 'This browser is blocking storage, so projects won\'t be kept',
+                style: BezelType.caption,
               ),
             ]),
           ),
@@ -57,17 +46,15 @@ class HomePage extends ConsumerWidget {
               maxCrossAxisExtent: _cardWidth,
               mainAxisSpacing: 24,
               crossAxisSpacing: 20,
-              childAspectRatio: 0.92,
+              childAspectRatio: 1.05,
             ),
             delegate: SliverChildBuilderDelegate(
-              (context, i) => i == 0
-                  ? NewProjectTile(onTap: go.newProject)
-                  : ProjectCard(
-                      key: ValueKey(projects[i - 1].id),
-                      doc: projects[i - 1],
-                      onOpen: () => go.open(projects[i - 1].id),
-                    ),
-              childCount: projects.length + 1,
+              (context, i) => ProjectCard(
+                key: ValueKey(projects[i].id),
+                doc: projects[i],
+                onOpen: () => go.open(projects[i].id),
+              ),
+              childCount: projects.length,
             ),
           ),
         ),
