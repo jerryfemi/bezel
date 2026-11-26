@@ -5,6 +5,7 @@ import '../../../app/theme/bezel_metrics.dart';
 import '../../motion/state/selected_keyframe_provider.dart';
 import '../../timeline/state/playhead_provider.dart';
 import '../../timeline/state/tracks_provider.dart';
+import '../../timeline/state/shown_tracks.dart';
 import '../../timeline/widgets/timeline_editor.dart';
 import 'active_tool_provider.dart';
 
@@ -39,6 +40,6 @@ final canvasInsetsProvider = Provider<EdgeInsets>((ref) {
     edge + EditorLayout.rail + (flyoutOpen ? EditorLayout.gap + EditorLayout.flyout : 0) + breathe,
     EditorLayout.top,
     edge + EditorLayout.inspector + breathe,
-    edge + TimelineEditor.heightFor(folded: folded) + breathe,
+    edge + TimelineEditor.heightFor(folded: folded, shown: ref.watch(shownTracksProvider)) + breathe,
   );
 });
