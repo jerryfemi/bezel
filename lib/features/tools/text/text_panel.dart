@@ -53,9 +53,6 @@ class TextPanel extends ConsumerWidget {
           label: 'Headline', value: caption.headline, bold: true, onChanged: notifier.setHeadline),
       const SizedBox(height: 12),
       CaptionField(label: 'Subtitle', value: caption.subtitle, onChanged: notifier.setSubtitle),
-      const SizedBox(height: 6),
-      Text('Or double-click either line on the canvas to type there. Drag the headline to move both; drag the subtitle to move it on its own.',
-          style: BezelType.label.copyWith(color: BezelColors.textSecondary)),
       const SizedBox(height: 16),
       PanelSection(
         title: 'Typeface',
