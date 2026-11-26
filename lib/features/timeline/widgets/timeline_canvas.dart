@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/bezel_colors.dart';
-import '../../../app/theme/bezel_type.dart';
 import '../../editor/state/active_tool_provider.dart';
 import '../../editor/state/editor_tool.dart';
 import '../../editor/state/scene_provider.dart';
@@ -19,6 +17,7 @@ import '../model/media_asset.dart';
 import '../model/tracks.dart';
 import '../state/assets_provider.dart';
 import '../state/timeline_actions.dart';
+import '../state/shown_tracks.dart';
 import '../state/tracks_provider.dart';
 import 'clip_faces.dart';
 import 'clip_row.dart';
@@ -105,7 +104,9 @@ class _Tracks extends ConsumerWidget {
 
     void scrub(double x) => actions.seek(x / pps);
 
-    double rowTop(TrackKind k) => top + TrackStyle.topOf(k);
+    final shown = ref.watch(shownTracksProvider);
+    double rowTop(TrackKind k) => top + TrackStyle.topOf(k, shown);
+    bool has(TrackKind k) => shown.contains(k);
 
     // A locked track's clips are dimmed and can't be touched.
     final locked = ref.watch(tracksProvider.select((t) => t.lockedTracks));
@@ -125,10 +126,10 @@ class _Tracks extends ConsumerWidget {
         final target = dragged == null
             ? null
             : dragged.kind == AssetKind.audio ? TrackKind.audio : TrackKind.screen;
-        final lane = target == null || locked.contains(target) ? null : target;
+        final lane = target == null || locked.contains(target) || !has(target) ? null : target;
         return Stack(clipBehavior: Clip.none, children: [
       // Lanes; clicking empty space clears the selection.
-      for (final k in TrackStyle.order)
+      for (final k in shown)
         Positioned(
           left: 0, right: 0, top: rowTop(k), height: TrackStyle.of(k).height,
           child: GestureDetector(
@@ -142,7 +143,6 @@ class _Tracks extends ConsumerWidget {
                 color: const Color(0x08FFFFFF),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: _EmptyHint(kind: k),
             ),
           ),
         ),
@@ -155,6 +155,7 @@ class _Tracks extends ConsumerWidget {
           child: CustomPaint(painter: RulerPainter(pixelsPerSecond: pps, length: length)),
         ),
       ),
+      if (has(TrackKind.caption))
       Positioned(
         left: 0, right: 0, top: rowTop(TrackKind.caption), height: TrackStyle.of(TrackKind.caption).height,
         child: lockable(TrackKind.caption, ClipRow(
@@ -169,6 +170,7 @@ class _Tracks extends ConsumerWidget {
           },
         )),
       ),
+      if (has(TrackKind.screen))
       Positioned(
         left: 0, right: 0, top: rowTop(TrackKind.screen), height: TrackStyle.of(TrackKind.screen).height,
         child: lockable(TrackKind.screen, ClipRow(
@@ -178,11 +180,13 @@ class _Tracks extends ConsumerWidget {
               clip: c as MediaClip, asset: assets[c.assetId], pixelsPerSecond: pps),
         )),
       ),
+      if (has(TrackKind.motion))
       Positioned(
         left: 0, right: 0, top: rowTop(TrackKind.motion), height: TrackStyle.of(TrackKind.motion).height,
         child: lockable(TrackKind.motion,
             MotionRow(pixelsPerSecond: pps, height: TrackStyle.of(TrackKind.motion).height)),
       ),
+      if (has(TrackKind.audio))
       Positioned(
         left: 0, right: 0, top: rowTop(TrackKind.audio), height: TrackStyle.of(TrackKind.audio).height,
         child: lockable(TrackKind.audio, ClipRow(
@@ -221,35 +225,6 @@ class _Tracks extends ConsumerWidget {
         ),
         ]);
       },
-    );
-  }
-}
-
-/// A quiet hint in an empty track saying how to fill it.
-class _EmptyHint extends ConsumerWidget {
-  const _EmptyHint({required this.kind});
-
-  final TrackKind kind;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final empty = switch (kind) {
-      TrackKind.motion => ref.watch(timelineProvider).keyframes.isEmpty,
-      _ => ref.watch(tracksProvider.select((t) => t.on(kind).isEmpty)),
-    };
-    if (!empty) return const SizedBox.shrink();
-    final text = switch (kind) {
-      TrackKind.caption => 'Add a caption with + — one block per line of text',
-      TrackKind.screen => 'Add a screenshot or screen recording with +',
-      TrackKind.motion => 'Pick a motion preset on the left, or add keyframes with +',
-      TrackKind.audio => 'Add music or a voice-over with +',
-    };
-    return Padding(
-      padding: const EdgeInsets.only(left: 12),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(text, style: BezelType.caption.copyWith(color: BezelColors.textTertiary)),
-      ),
     );
   }
 }
