@@ -1,12 +1,12 @@
 {
-    "name": "bezel",
-    "short_name": "bezel",
+    "name": "Bezel",
+    "short_name": "Bezel",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#0E0E11",
+    "theme_color": "#1C4FD8",
+    "description": "Turn app screenshots and screen recordings into 3D device clips.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
