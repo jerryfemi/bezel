@@ -6,6 +6,7 @@ import '../timeline/widgets/timeline_editor.dart';
 import 'inspector_host.dart';
 import 'rail/flyout_host.dart';
 import 'rail/tool_rail.dart';
+import '../timeline/state/shown_tracks.dart';
 import 'state/editor_layout.dart';
 
 /// Everything around the canvas: the rail and its panel on the left, the
@@ -17,7 +18,9 @@ class EditorChrome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     const edge = BezelSpace.edge;
     final folded = ref.watch(timelineFoldedProvider);
-    final aboveTimeline = edge + TimelineEditor.heightFor(folded: folded) + EditorLayout.gap;
+    final shown = ref.watch(shownTracksProvider);
+    final aboveTimeline =
+        edge + TimelineEditor.heightFor(folded: folded, shown: shown) + EditorLayout.gap;
     return Stack(children: [
       const Positioned(left: edge, top: EditorLayout.top, child: ToolRail()),
       AnimatedPositioned(
