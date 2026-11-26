@@ -4,9 +4,7 @@ import '../../core/widgets/panel_section.dart';
 import '../editor/state/editor_tool.dart';
 import '../motion/widgets/preset_list_panel.dart';
 import 'audio/audio_panel.dart';
-import 'background/background_panel.dart';
 import 'device/device_panel.dart';
-import 'light/light_panel.dart';
 import 'media/media_library_panel.dart';
 import 'pose/pose_panel.dart';
 import 'text/text_panel.dart';
@@ -29,11 +27,6 @@ class ToolPanelBody extends StatelessWidget {
       EditorTool.text => const TextPanel(),
       EditorTool.motion => const PresetListPanel(),
       EditorTool.audio => const AudioPanel(),
-      EditorTool.scene => const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          BackgroundPanel(),
-          SizedBox(height: 22),
-          PanelSection(title: 'Light', child: LightPanel()),
-        ]),
     };
   }
 }
