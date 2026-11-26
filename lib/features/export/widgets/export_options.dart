@@ -51,8 +51,6 @@ class ExportOptions extends ConsumerWidget {
       const SizedBox(height: 16),
       PanelSection(
         title: 'Shape',
-        trailing: Text(shape.usedFor,
-            style: BezelType.caption.copyWith(color: BezelColors.textSecondary)),
         child: SegmentedControl<FrameShape>(
           options: FrameShape.values, selected: shape, labelOf: (s) => s.label,
           onChanged: (s) => ref.read(frameShapeProvider.notifier).state = s,
