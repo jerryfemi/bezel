@@ -17,7 +17,7 @@ class TrackStyle {
 
   static const rulerHeight = 26.0;
   static const gap = 6.0;
-  static const headerWidth = 150.0;
+  static const headerWidth = 112.0;
 
   /// Top to bottom, like a video editor: text over picture over motion over sound.
   static const order = [TrackKind.caption, TrackKind.screen, TrackKind.motion, TrackKind.audio];
@@ -33,16 +33,20 @@ class TrackStyle {
             'Audio', BezelIcons.audio, 40, Color(0xFF173A24), Color(0xFF52C77E)),
       };
 
-  /// Distance from the top of the tracks area (below the ruler) to row [kind].
-  static double topOf(TrackKind kind) {
+  /// The single row an empty timeline shows instead of tracks.
+  static const emptyHeight = 44.0;
+
+  /// Distance from the top of the tracks area (below the ruler) to row
+  /// [kind], counting only the [shown] tracks.
+  static double topOf(TrackKind kind, List<TrackKind> shown) {
     var y = 0.0;
-    for (final k in order) {
+    for (final k in shown) {
       if (k == kind) return y;
       y += of(k).height + gap;
     }
     return y;
   }
 
-  static double get rowsHeight =>
-      order.fold(0.0, (sum, k) => sum + of(k).height + gap);
+  static double rowsHeight(List<TrackKind> shown) =>
+      shown.fold(0.0, (sum, k) => sum + of(k).height + gap);
 }
