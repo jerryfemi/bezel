@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/theme/bezel_type.dart';
 import '../../timeline/model/media_asset.dart';
 import '../../timeline/state/assets_provider.dart';
 import '../../timeline/state/timeline_actions.dart';
@@ -36,14 +35,9 @@ class _AudioPanelState extends ConsumerState<AudioPanel> {
         .where((a) => a.kind == AssetKind.audio)
         .toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AddFileButton(label: 'Add music or voice-over', onTap: _add, busy: _busy),
+      AddFileButton(label: 'Add audio', onTap: _add, busy: _busy),
       const SizedBox(height: 10),
       for (final asset in files.reversed) AssetTile(key: ValueKey(asset.id), asset: asset),
-      const SizedBox(height: 10),
-      Text(
-        'New sound starts at the playhead. Music longer than the video is trimmed to fit.',
-        style: BezelType.caption.copyWith(height: 1.45),
-      ),
     ]);
   }
 }
