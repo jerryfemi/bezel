@@ -6,6 +6,7 @@ import '../../../app/theme/bezel_icons.dart';
 import '../../../app/theme/bezel_type.dart';
 import '../../../core/widgets/icon_tool_button.dart';
 import '../../../core/widgets/split_glyph.dart';
+import 'add_menu.dart';
 import '../../editor/state/editor_layout.dart';
 import '../../editor/state/scene_provider.dart';
 import '../../motion/state/selected_keyframe_provider.dart';
@@ -47,6 +48,8 @@ class TimelineToolbar extends ConsumerWidget {
         IconToolButton(icon: BezelIcons.redo, tooltip: 'Redo', shortcut: 'Ctrl+Shift+Z',
             onTap: history.canRedo ? actions.redo : null, size: 32),
         divider(),
+        const AddMenu(),
+        const SizedBox(width: 6),
         IconToolButton(icon: BezelIcons.split, tooltip: 'Split at the playhead', shortcut: 'S',
             onTap: length > 0 ? actions.split : null, size: 32,
             glyph: (color, size) => SplitGlyph(color: color, size: size)),
