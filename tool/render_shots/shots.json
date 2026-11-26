@@ -1,0 +1,4 @@
+[
+  { "name": "hero-left",  "screen": "stride.png", "turn": 24,  "tilt": 6,  "zoom": 1.05 },
+  { "name": "hero-right", "screen": "tally.png",  "turn": -26, "tilt": 10, "zoom": 1.05 }
+]
