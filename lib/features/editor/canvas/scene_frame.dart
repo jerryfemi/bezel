@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/bezel_colors.dart';
 import '../../scene3d/scene_specs.dart';
@@ -46,7 +47,8 @@ class SceneFrame extends ConsumerWidget {
             Positioned.fill(
               child: SceneView(
                 cornerRadius: _radius,
-                onReady: (scene) => attachScene(ref, scene),
+                onReady: (scene) =>
+                    attachScene(ref, scene, GoRouterState.of(context).pathParameters['id']!),
               ),
             ),
             const Positioned.fill(child: CaptionOverlay()),
