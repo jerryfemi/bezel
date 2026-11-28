@@ -19,6 +19,7 @@
   const q = new URLSearchParams(location.search);
   const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
   const host = document.getElementById('host');
+  window.onerror = (m) => { window.shot = 'error:' + m; };
   const scene = window.BezelScene.mount(host);
 
   await scene.loadDevice(`../../web/devices/${q.get('device') ?? 'iphone-13-pro-max'}/`, q.get('finish'));
@@ -33,7 +34,7 @@
   scene.seek(0.5);
 
   // Wait for the screenshot texture to load and a few frames to draw.
-  await new Promise((r) => setTimeout(r, 1500));
+  await new Promise((r) => setTimeout(r, Number(q.get("wait") ?? 2500)));
   const canvas = host.querySelector('canvas');
   window.shot = canvas.toDataURL('image/png');
 </script>
