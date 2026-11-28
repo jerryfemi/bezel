@@ -7,6 +7,7 @@ import '../../../core/widgets/floating_surface.dart';
 import '../../export/state/export_provider.dart';
 import '../state/active_tool_provider.dart';
 import '../state/editor_tool.dart';
+import '../state/scene_commands.dart';
 import '../state/scene_provider.dart';
 import 'rail_button.dart';
 
@@ -20,11 +21,7 @@ class ToolRail extends ConsumerWidget {
     final active = ref.watch(activeToolProvider);
     final moving = ref.watch(sceneInteractionModeProvider) == SceneInteractionMode.move;
 
-    void toggleMove() {
-      final next = moving ? SceneInteractionMode.rotate : SceneInteractionMode.move;
-      ref.read(sceneInteractionModeProvider.notifier).state = next;
-      ref.read(sceneControllerProvider)?.setMoveMode(next == SceneInteractionMode.move);
-    }
+    final toggleMove = SceneCommands(ref).toggleMove;
 
     return FloatingSurface(
       radius: 14,
@@ -35,6 +32,7 @@ class ToolRail extends ConsumerWidget {
             icon: tool.icon,
             label: tool.label,
             selected: tool == active,
+            tooltip: '${tool.label}  ·  ${EditorTool.values.indexOf(tool) + 1}',
             onTap: () {
               ref.read(exportSheetOpenProvider.notifier).state = false;
               ref.read(activeToolProvider.notifier).toggle(tool);
@@ -45,7 +43,7 @@ class ToolRail extends ConsumerWidget {
           margin: const EdgeInsets.symmetric(vertical: 6),
         ),
         Tooltip(
-          message: moving ? 'Back to turning the device' : 'Move the device (or Shift+drag)',
+          message: moving ? 'Back to turning the device  ·  M' : 'Move the device  ·  M'
           waitDuration: const Duration(milliseconds: 400),
           child: RailButton(
             icon: BezelIcons.move,
