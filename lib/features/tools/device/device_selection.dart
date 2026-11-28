@@ -41,6 +41,9 @@ class DeviceSelectionNotifier extends Notifier<DeviceSelection> {
     try {
       final profile = await scene.loadDevice(entry.baseUrl, finishId: finishId);
       final finish = profile.finishes.any((f) => f.id == finishId) ? finishId : profile.defaultFinish;
+      // Each device starts at its own zoom. Opening a saved project puts
+      // the saved pose back straight after this.
+      scene.setPose(scene.pose.value.copyWith(zoom: profile.defaultZoom));
       state = DeviceSelection(entry: entry, profile: profile, finishId: finish);
     } catch (e) {
       state = DeviceSelection(entry: entry, error: 'Could not load ${entry.label}.');
