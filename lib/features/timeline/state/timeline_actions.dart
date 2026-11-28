@@ -137,9 +137,34 @@ class TimelineActions {
     ref.read(timelineProvider.notifier).addKeyframeAt(_t);
   }
 
+  /// Ctrl+D: a copy straight after the selected clip.
+  void duplicate() {
+    final selected = ref.read(selectedClipProvider);
+    if (selected == null || ref.read(tracksProvider).isLocked(selected.track)) return;
+    final copy = ref.read(tracksProvider.notifier).insertCopy(selected);
+    if (copy != null) select(copy);
+  }
+
+  /// Ctrl+C: remembers the selected clip for pasting.
+  void copy() {
+    final selected = ref.read(selectedClipProvider);
+    if (selected != null) ref.read(copiedClipProvider.notifier).state = selected;
+  }
+
+  /// Ctrl+V: the copied clip again, at the playhead.
+  void paste() {
+    final copied = ref.read(copiedClipProvider);
+    if (copied == null || ref.read(tracksProvider).isLocked(copied.track)) return;
+    final copy = ref.read(tracksProvider.notifier).insertCopy(copied, at: _t);
+    if (copy != null) select(copy);
+  }
+
   void undo() => ref.read(editHistoryProvider.notifier).undo();
   void redo() => ref.read(editHistoryProvider.notifier).redo();
 
   /// The finished video's length (0 for a still).
   double get length => clipLength(ref.read(tracksProvider), ref.read(timelineProvider).duration);
 }
+
+/// The clip Ctrl+C copied, for Ctrl+V.
+final copiedClipProvider = StateProvider<ClipRef?>((ref) => null);
