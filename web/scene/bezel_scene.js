@@ -88,6 +88,8 @@ function mount(host, onPose, onTime, onPosition) {
       const next = await loadDevice(baseUrl);
       if (device) { zoomGroup.remove(device.root); screen.dispose(); disposeDevice(device); }
       device = next;
+      stage.deviceWidth = device.profile.size?.width ?? 0.5;
+      backdrop.redraw();
       zoomGroup.add(device.root);
       orbit.refresh();
       screen = createScreenTrack(stage, device, assets);
