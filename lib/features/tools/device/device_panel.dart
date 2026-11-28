@@ -9,6 +9,8 @@ import '../../scene3d/device_catalog.dart';
 import 'device_selection.dart';
 import 'device_tile.dart';
 
+/// The Device panel: every device, grouped into phones, tablets and
+/// computers, then the finishes the chosen one comes in.
 class DevicePanel extends ConsumerWidget {
   const DevicePanel({super.key});
 
@@ -18,47 +20,56 @@ class DevicePanel extends ConsumerWidget {
     final notifier = ref.read(deviceSelectionProvider.notifier);
     final finishes = selection.profile?.finishes ?? const [];
 
+    Widget group(DeviceKind kind) => PanelSection(
+          title: kind.label,
+          child: GridView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 158,
+            ),
+            children: [
+              for (final entry in deviceCatalog.where((e) => e.kind == kind))
+                DeviceTile(
+                  label: entry.label,
+                  meta: selection.loading && entry.id == selection.entry.id ? 'Loading…' : kind.label.substring(0, kind.label.length - 1),
+                  thumbUrl: entry.thumbUrl,
+                  selected: entry.id == selection.entry.id,
+                  onTap: () => notifier.select(entry),
+                ),
+            ],
+          ),
+        );
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GridView(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          mainAxisExtent: 156,
+      // Finishes first: they belong to the device already on the canvas.
+      if (finishes.length > 1) ...[
+        PanelSection(
+          title: 'Finish',
+          trailing: Text(selection.finish?.name ?? '', style: BezelType.label),
+          child: Wrap(children: [
+            for (final f in finishes)
+              SwatchButton(
+                color: f.body,
+                label: f.name,
+                selected: f.id == selection.finishId,
+                onTap: () => notifier.setFinish(f.id),
+              ),
+          ]),
         ),
-        children: [
-          for (final entry in deviceCatalog)
-            DeviceTile(
-              label: entry.label,
-              meta: selection.loading && entry.id == selection.entry.id ? 'Loading…' : '3D · 1 screen',
-              bodyColor: entry.id == selection.entry.id
-                  ? selection.finish?.body ?? const Color(0xFF3C3C3D)
-                  : const Color(0xFF3C3C3D),
-              selected: entry.id == selection.entry.id,
-              onTap: () => notifier.select(entry),
-            ),
-        ],
-      ),
-      if (selection.error != null) ...[
-        const SizedBox(height: 10),
-        Text(selection.error!, style: BezelType.label.copyWith(color: BezelColors.danger)),
+        const SizedBox(height: 18),
       ],
-      const SizedBox(height: 18),
-      PanelSection(
-        title: 'Finish',
-        trailing: Text(selection.finish?.name ?? '', style: BezelType.label),
-        child: Wrap(children: [
-          for (final f in finishes)
-            SwatchButton(
-              color: f.body,
-              label: f.name,
-              selected: f.id == selection.finishId,
-              onTap: () => notifier.setFinish(f.id),
-            ),
-        ]),
-      ),
+      if (selection.error != null) ...[
+        Text(selection.error!, style: BezelType.label.copyWith(color: BezelColors.danger)),
+        const SizedBox(height: 10),
+      ],
+      for (final kind in DeviceKind.values) ...[
+        group(kind),
+        const SizedBox(height: 16),
+      ],
     ]);
   }
 }
