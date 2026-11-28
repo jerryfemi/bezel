@@ -74,6 +74,26 @@ class TracksNotifier extends Notifier<Tracks> {
     return clip;
   }
 
+  /// A copy of [clip] at [at] (or right after the original), in the first
+  /// free space on the same track. Returns the copy, or null if [clip] is gone.
+  ClipRef? insertCopy(ClipRef clip, {double? at}) {
+    final source = state.find(clip);
+    if (source == null || clip.track == TrackKind.motion) return null;
+    final length = source.end - source.start;
+    final start = ops.firstFreeStart(state.on(clip.track), at ?? source.end, length);
+    final id = _id(switch (clip.track) { TrackKind.caption => 'c', TrackKind.screen => 's', _ => 'm' });
+    switch (source) {
+      case CaptionClip c:
+        _set(state.copyWith(captions: [...state.captions, c.copyWith(id: id, start: start, end: start + length)]));
+      case MediaClip m:
+        final copy = m.copyWith(id: id, start: start, end: start + length);
+        _set(clip.track == TrackKind.screen
+            ? state.copyWith(screens: [...state.screens, copy])
+            : state.copyWith(audio: [...state.audio, copy]));
+    }
+    return ClipRef(clip.track, id);
+  }
+
   /// Swaps the file a screen clip shows, keeping its place on the timeline.
   void replaceScreenAsset(String clipId, MediaAsset asset) {
     _set(state.copyWith(screens: [
