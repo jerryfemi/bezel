@@ -11,15 +11,29 @@ import 'chrome/export_popover.dart';
 import 'chrome/project_pill.dart';
 import 'editor_chrome.dart';
 import 'state/active_tool_provider.dart';
+import 'state/scene_bootstrap.dart';
 
-/// The editor, canvas first: the frame sits in the middle, the tools rail
-/// and its panel on the left, the selection's settings on the right, and the
-/// timeline docked along the bottom. The 3D view is never rebuilt.
-class EditorPage extends ConsumerWidget {
+/// The editor at /studio/<id>, canvas first: the frame in the middle, the
+/// tools rail and its panel on the left, the selection's settings on the
+/// right, and the timeline docked along the bottom.
+class EditorPage extends ConsumerStatefulWidget {
   const EditorPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EditorPage> createState() => _EditorPageState();
+}
+
+class _EditorPageState extends ConsumerState<EditorPage> {
+  @override
+  void deactivate() {
+    // Leaving the editor (Home button or the browser's back): save while
+    // the 3D view is still there to take the thumbnail.
+    detachScene(ref);
+    super.deactivate();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
