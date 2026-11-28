@@ -50,7 +50,7 @@ class TimelineToolbar extends ConsumerWidget {
         divider(),
         const AddMenu(),
         const SizedBox(width: 6),
-        IconToolButton(icon: BezelIcons.split, tooltip: 'Split at the playhead', shortcut: 'S',
+        IconToolButton(icon: BezelIcons.split, tooltip: 'Split', shortcut: 'S',
             onTap: length > 0 ? actions.split : null, size: 32,
             glyph: (color, size) => SplitGlyph(color: color, size: size)),
         IconToolButton(icon: BezelIcons.delete, tooltip: 'Delete', shortcut: 'Del',
