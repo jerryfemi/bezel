@@ -19,5 +19,14 @@ For each device in `devices.config.mjs` it:
 3. Add an entry to `devices.config.mjs`.
 4. From the repo root: `cd tool/device_prep && npm install && cd ../.. && node tool/device_prep/prepare.mjs <id>`.
 
+Optional fields: `kind` (phone, tablet, computer) groups the picker;
+devices without `finishes` keep the model's own colours and `swatch` colours
+their button. Screens are mapped in their own plane, so tilted laptop lids
+work too.
+
+After preparing, render the picker picture for every device:
+`python tool/render_shots/render.py "" thumbs.json /tmp/thumbs`, then copy
+each `<id>.webp` to `web/devices/<id>/thumb.webp` (280 px is plenty).
+
 A model only works if its screen is its own material. Models baked into one
 mesh and one texture set cannot show user media or change colour.
