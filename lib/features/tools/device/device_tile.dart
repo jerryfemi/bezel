@@ -12,14 +12,14 @@ class DeviceTile extends StatelessWidget {
     super.key,
     required this.label,
     required this.meta,
-    required this.bodyColor,
+    required this.thumbUrl,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
   final String meta;
-  final Color bodyColor;
+  final String thumbUrl;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -39,6 +39,7 @@ class DeviceTile extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             height: 92,
+            padding: const EdgeInsets.all(6),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(BezelRadius.control),
@@ -48,7 +49,7 @@ class DeviceTile extends StatelessWidget {
                 colors: [Color(0xFF2B3447), Color(0xFF161A22)],
               ),
             ),
-            child: DevicePreview(bodyColor: bodyColor),
+            child: DevicePreview(thumbUrl: thumbUrl),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
