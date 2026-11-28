@@ -24,8 +24,8 @@ const shortcutGroups = <String, List<ShortcutInfo>>{
   'Device': [
     ShortcutInfo('M', 'Switch between Move and Turn'),
     ShortcutInfo('F', 'Face the front'),
-    ShortcutInfo('Ctrl =  Ctrl −', 'Zoom in / out'),
-    ShortcutInfo('Ctrl 0', 'Zoom to fit'),
+    ShortcutInfo('+  −', 'Zoom in / out'),
+    ShortcutInfo('0', 'Zoom to fit'),
   ],
   'Panels': [
     ShortcutInfo('1 – 5', 'Device, Media, Text, Motion, Audio'),
@@ -33,7 +33,6 @@ const shortcutGroups = <String, List<ShortcutInfo>>{
     ShortcutInfo('Ctrl \\', 'Hide all panels'),
   ],
   'File': [
-    ShortcutInfo('Ctrl S', 'Save now'),
     ShortcutInfo('Ctrl I', 'Import a screenshot or recording'),
     ShortcutInfo('Ctrl E', 'Export'),
     ShortcutInfo('?', 'Show these shortcuts'),
