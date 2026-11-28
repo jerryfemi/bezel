@@ -21,7 +21,8 @@ class EditorChrome extends ConsumerWidget {
     final shown = ref.watch(shownTracksProvider);
     final aboveTimeline =
         edge + TimelineEditor.heightFor(folded: folded, shown: shown) + EditorLayout.gap;
-    return Stack(children: [
+    final hidden = ref.watch(chromeHiddenProvider);
+    final panels = Stack(children: [
       const Positioned(left: edge, top: EditorLayout.top, child: ToolRail()),
       AnimatedPositioned(
         duration: const Duration(milliseconds: 240),
@@ -43,5 +44,14 @@ class EditorChrome extends ConsumerWidget {
       ),
       const Positioned(left: edge, right: edge, bottom: edge, child: TimelineEditor()),
     ]);
+    // Ctrl+\ fades every panel away, leaving just the frame.
+    return IgnorePointer(
+      ignoring: hidden,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: hidden ? 0 : 1,
+        child: panels,
+      ),
+    );
   }
 }
