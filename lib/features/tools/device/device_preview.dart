@@ -1,47 +1,51 @@
 import 'package:flutter/material.dart';
 
-/// A small picture of a device, used in the Device picker.
-///
-/// For now it is drawn: a body in the finish colour, a dark screen and the
-/// island. When rendered sprites of each model exist, this is the one place
-/// to swap them in.
+/// A small picture of a device in the Device picker: a render of the real
+/// model (made by tool/render_shots), or a drawn phone while it loads.
 class DevicePreview extends StatelessWidget {
-  const DevicePreview({super.key, required this.bodyColor, this.height = 72});
+  const DevicePreview({super.key, required this.thumbUrl, this.height = 80});
 
-  final Color bodyColor;
+  final String thumbUrl;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final width = height * 0.49;
-    final radius = height * 0.14;
+    return SizedBox(
+      height: height,
+      child: Image.network(
+        thumbUrl,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, _, _) => _DrawnPhone(height: height * 0.9),
+        frameBuilder: (_, child, frame, loaded) => AnimatedOpacity(
+          duration: const Duration(milliseconds: 200),
+          opacity: loaded || frame != null ? 1 : 0,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawnPhone extends StatelessWidget {
+  const _DrawnPhone({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      width: width,
+      width: height * 0.49,
       height: height,
       padding: EdgeInsets.all(height * 0.035),
       decoration: BoxDecoration(
-        color: bodyColor,
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 6))],
+        color: const Color(0xFF3C3C3D),
+        borderRadius: BorderRadius.circular(height * 0.14),
       ),
-      child: Container(
-        alignment: Alignment.topCenter,
-        padding: EdgeInsets.only(top: height * 0.04),
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius * 0.8),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1B2340), Color(0xFF2A1E4A)],
-          ),
-        ),
-        child: Container(
-          width: width * 0.32,
-          height: height * 0.045,
-          decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(height),
-          ),
+          borderRadius: BorderRadius.circular(height * 0.11),
+          color: const Color(0xFF1B2340),
         ),
       ),
     );
