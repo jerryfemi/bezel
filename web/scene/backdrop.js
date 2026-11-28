@@ -50,7 +50,7 @@ export function createBackdrop(stage, pivot) {
       ? { ...background, style: 'solid' } : background, image, w, h);
     const active = at(time);
     shownKey = keyFor(time);
-    placeDevice(pivot, resolveSide(layoutCaption(time, active), w / h), w / h);
+    placeDevice(pivot, resolveSide(layoutCaption(time, active), w / h), w / h, stage.deviceWidth);
     const side = resolveSide(active, w / h);
     let bounds = null;
     if (side !== 'none') {
