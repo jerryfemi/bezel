@@ -6,7 +6,7 @@ import '../../app/theme/bezel_type.dart';
 import '../projects/data/project_store.dart';
 import '../projects/state/projects_provider.dart';
 import 'home_header.dart';
-import 'open_project.dart';
+import 'navigate.dart';
 import 'project_card.dart';
 
 /// Home: the cobalt header with New project, then every saved project as a
@@ -19,11 +19,10 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final projects = ref.watch(projectsProvider).projects;
-    final go = Navigate(ref);
     return Material(
       color: BezelColors.canvas,
       child: CustomScrollView(slivers: [
-        SliverToBoxAdapter(child: HomeHeader(onNewProject: go.newProject)),
+        SliverToBoxAdapter(child: HomeHeader(onNewProject: () => context.newProject(ref))),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(40, 34, 40, 16),
@@ -52,7 +51,7 @@ class HomePage extends ConsumerWidget {
               (context, i) => ProjectCard(
                 key: ValueKey(projects[i].id),
                 doc: projects[i],
-                onOpen: () => go.open(projects[i].id),
+                onOpen: () => context.openProject(projects[i].id),
               ),
               childCount: projects.length,
             ),
