@@ -45,16 +45,25 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
     return ProjectsState(projects: ProjectStore.all());
   }
 
-  /// Opens the last project (or a new one) once the 3D view has mounted.
-  Future<void> start() async {
+  /// Called when the editor's 3D view mounts for project [id] (from the
+  /// address, /studio/<id>). Opens it, or starts it fresh if it's new.
+  Future<void> enter(String id) async {
     final scene = ref.read(sceneControllerProvider);
     scene?.pose.addListener(() {
       if (!scene.playing.value) _schedule();
     });
     scene?.position.addListener(_schedule);
-    final last = ProjectStore.lastOpened;
-    final doc = last == null ? null : ProjectStore.get(last);
-    doc == null ? await newProject() : await open(doc.id);
+    ProjectStore.get(id) == null ? await newProject(id: id) : await open(id);
+  }
+
+  /// A new, empty project saved straight away, without the editor open
+  /// (Home's New project). Returns its id, for the /studio/<id> address.
+  Future<String> create() async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final doc = ProjectDoc('p$now', {'createdAt': now, 'updatedAt': now});
+    await ProjectStore.put(doc);
+    state = ProjectsState(currentId: state.currentId, projects: ProjectStore.all());
+    return doc.id;
   }
 
   Future<void> open(String id) async {
@@ -64,10 +73,10 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
     await _load(doc);
   }
 
-  Future<void> newProject() async {
+  Future<void> newProject({String? id}) async {
     await _flush();
     final now = DateTime.now().millisecondsSinceEpoch;
-    await _load(ProjectDoc('p$now', {'createdAt': now}));
+    await _load(ProjectDoc(id ?? 'p$now', {'createdAt': now}));
     await _save();
   }
 
@@ -79,7 +88,7 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
     final copy = doc.copyWith('p$now', {'title': '${doc.title} copy', 'createdAt': now, 'updatedAt': now});
     await ProjectStore.put(copy);
     await ProjectStore.copyMedia(id, copy.id);
-    await _load(copy);
+    state = ProjectsState(currentId: state.currentId, projects: ProjectStore.all());
   }
 
   /// Renames a project. The open one is renamed through its title, so the
@@ -108,14 +117,9 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
   Future<void> delete(String id) async {
     _debounce?.cancel();
     await ProjectStore.delete(id);
-    final rest = ProjectStore.all();
-    if (id != state.currentId) {
-      state = ProjectsState(currentId: state.currentId, projects: rest);
-    } else if (rest.isEmpty) {
-      await newProject();
-    } else {
-      await _load(rest.first);
-    }
+    // Deleting happens on Home, so nothing else needs opening.
+    state = ProjectsState(
+        currentId: id == state.currentId ? null : state.currentId, projects: ProjectStore.all());
   }
 
   Future<void> _load(ProjectDoc doc) async {
