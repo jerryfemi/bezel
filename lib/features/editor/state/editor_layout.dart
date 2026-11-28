@@ -26,6 +26,9 @@ final hasSelectionProvider = Provider<bool>((ref) {
   return clip != null && ref.watch(tracksProvider).find(clip) != null;
 });
 
+/// Ctrl+\ hides every panel, leaving just the frame.
+final chromeHiddenProvider = StateProvider<bool>((ref) => false);
+
 /// The timeline folds down to its toolbar.
 final timelineFoldedProvider = StateProvider<bool>((ref) => false);
 
@@ -34,6 +37,9 @@ final timelineFoldedProvider = StateProvider<bool>((ref) => false);
 final canvasInsetsProvider = Provider<EdgeInsets>((ref) {
   const edge = BezelSpace.edge;
   const breathe = 16.0;
+  if (ref.watch(chromeHiddenProvider)) {
+    return const EdgeInsets.fromLTRB(edge + breathe, EditorLayout.top, edge + breathe, edge + breathe);
+  }
   final flyoutOpen = ref.watch(activeToolProvider) != null;
   final folded = ref.watch(timelineFoldedProvider);
   return EdgeInsets.fromLTRB(
