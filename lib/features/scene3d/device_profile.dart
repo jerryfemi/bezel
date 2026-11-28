@@ -8,6 +8,7 @@ class DeviceProfile {
     required this.screenAspect,
     required this.finishes,
     required this.defaultFinish,
+    this.defaultZoom = 1,
   });
 
   factory DeviceProfile.fromJson(Map<String, dynamic> json) {
@@ -20,6 +21,7 @@ class DeviceProfile {
           .map((f) => DeviceFinish.fromJson(f as Map<String, dynamic>))
           .toList(),
       defaultFinish: json['defaultFinish'] as String,
+      defaultZoom: (json['defaultZoom'] as num?)?.toDouble() ?? 1,
     );
   }
 
@@ -28,6 +30,10 @@ class DeviceProfile {
   final double screenAspect;
   final List<DeviceFinish> finishes;
   final String defaultFinish;
+
+  /// How zoomed the device starts when picked (tablets and computers sit
+  /// a little smaller, at 0.7).
+  final double defaultZoom;
 }
 
 class DeviceFinish {
