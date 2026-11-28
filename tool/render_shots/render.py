@@ -4,6 +4,7 @@ Usage, from the repo root:
   python tool/render_shots/render.py
 Needs: pip install playwright pillow, then: playwright install chromium
 """
+import sys
 import asyncio
 import base64
 import functools
@@ -17,6 +18,7 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets' / 'home'
+if len(sys.argv) > 3: OUT = pathlib.Path(sys.argv[3])
 SIZE = 900
 
 
@@ -42,7 +44,7 @@ def serve():
 
 
 async def main(executable=None):
-    shots = json.loads((ROOT / 'tool/render_shots/shots.json').read_text())
+    shots = json.loads((ROOT / 'tool/render_shots' / (sys.argv[2] if len(sys.argv) > 2 else 'shots.json')).read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     server = serve()
     port = server.server_address[1]
