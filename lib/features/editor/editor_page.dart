@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/bezel_metrics.dart';
-import '../export/state/export_provider.dart';
-import '../timeline/widgets/timeline_shortcuts.dart';
 import 'canvas/canvas_stage.dart';
 import 'chrome/corner_bar.dart';
 import 'chrome/export_popover.dart';
 import 'chrome/project_pill.dart';
 import 'editor_chrome.dart';
-import 'state/active_tool_provider.dart';
+import 'shortcuts/editor_shortcuts.dart';
 import 'state/scene_bootstrap.dart';
 
 /// The editor at /studio/<id>, canvas first: the frame in the middle, the
@@ -34,16 +31,9 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () {
-          ref.read(activeToolProvider.notifier).close();
-          ref.read(exportSheetOpenProvider.notifier).state = false;
-        },
-      },
-      child: Focus(
+    return Focus(
         autofocus: true,
-        child: TimelineShortcuts(
+        child: EditorShortcuts(
           child: Scaffold(
             body: Stack(children: const [
               Positioned.fill(child: RepaintBoundary(child: CanvasStage())),
@@ -54,7 +44,6 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             ]),
           ),
         ),
-      ),
     );
   }
 }
