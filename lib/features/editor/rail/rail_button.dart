@@ -11,6 +11,7 @@ class RailButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.tooltip,
   });
 
   final IconData icon;
@@ -18,10 +19,13 @@ class RailButton extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Shown on hover, with the shortcut (e.g. "Text  ·  3").
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
     final color = selected ? const Color(0xFFB9CCFF) : BezelColors.textSecondary;
-    return Pressable(
+    final button = Pressable(
       onTap: onTap,
       label: label,
       selected: selected,
@@ -44,5 +48,8 @@ class RailButton extends StatelessWidget {
         ]),
       ),
     );
+    return tooltip == null
+        ? button
+        : Tooltip(message: tooltip, waitDuration: const Duration(milliseconds: 400), child: button);
   }
 }
