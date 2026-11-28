@@ -1,0 +1,28 @@
+{
+  "id": "macbook-air-15-m2",
+  "name": "MacBook Air 15\" (M2)",
+  "model": "model.glb",
+  "size": {
+    "width": 1.3828,
+    "height": 1,
+    "depth": 0.9961
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.5561
+    }
+  ],
+  "kind": "computer",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#2E3440",
+      "frame": "#2E3440",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}
