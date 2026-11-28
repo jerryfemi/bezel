@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/bezel_icons.dart';
 import '../../../core/widgets/floating_surface.dart';
 import '../../../core/widgets/icon_tool_button.dart';
-import '../../home/open_project.dart';
+import '../../home/navigate.dart';
 import '../../projects/widgets/bezel_mark.dart';
 import '../top_bar/project_title.dart';
 
@@ -26,7 +26,7 @@ class ProjectPill extends ConsumerWidget {
           icon: BezelIcons.home,
           tooltip: 'All projects',
           size: 34,
-          onTap: () => Navigate(ref).home(),
+          onTap: context.goHome,
         ),
       ]),
     );
