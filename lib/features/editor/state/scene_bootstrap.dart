@@ -11,9 +11,9 @@ import 'scene_provider.dart';
 /// The pose a new project opens in: straight on.
 const startPose = ScenePose();
 
-/// Runs once when the 3D view mounts: opens the last project (or a new one),
-/// which loads the device and applies every setting.
-Future<void> attachScene(WidgetRef ref, SceneController scene) async {
+/// Runs when the editor's 3D view mounts: opens project [projectId], which
+/// loads the device and applies every setting.
+Future<void> attachScene(WidgetRef ref, SceneController scene, String projectId) async {
   ref.read(sceneControllerProvider.notifier).state = scene;
   scene.setMoveMode(
       ref.read(sceneInteractionModeProvider) == SceneInteractionMode.move);
@@ -23,5 +23,13 @@ Future<void> attachScene(WidgetRef ref, SceneController scene) async {
   };
   // Providers that depend on the playback position read it from here.
   scene.time.addListener(() => ref.read(playheadProvider.notifier).state = scene.time.value);
-  await ref.read(projectsProvider.notifier).start();
+  await ref.read(projectsProvider.notifier).enter(projectId);
+}
+
+/// Runs as the editor closes, before the 3D view goes: saves the project
+/// (with a fresh thumbnail) and lets go of the view.
+void detachScene(WidgetRef ref) {
+  ref.read(projectsProvider.notifier).saveNow();
+  // Providers can't change while widgets are being taken down.
+  Future.microtask(() => ref.read(sceneControllerProvider.notifier).state = null);
 }
