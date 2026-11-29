@@ -20,6 +20,7 @@ export function createOrbit(
   placement,
   getDevice = () => null,
   onPositionChange = () => {},
+  onGrab = () => {}, // a turn starts: playback must stop, or keyframes undo the drag
 ) {
   const el = stage.renderer.domElement;
   const pose = { turn: 0, tilt: 0 };
@@ -148,6 +149,7 @@ export function createOrbit(
       };
       return;
     }
+    onGrab();
     el.setPointerCapture(e.pointerId);
     el.style.cursor = 'grabbing';
     velocity.turn = velocity.tilt = 0;
