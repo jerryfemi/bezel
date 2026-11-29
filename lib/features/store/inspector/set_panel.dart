@@ -6,6 +6,7 @@ import '../../../core/widgets/panel_section.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/segmented_control.dart';
 import '../../../core/widgets/slider_row.dart';
+import '../../scene3d/device_catalog.dart';
 import '../state/store_controller.dart';
 import '../store_options.dart';
 import 'inspector_kit.dart';
@@ -35,6 +36,8 @@ class SetPanel extends StatelessWidget {
     final bg = (c.storeSet['background'] as Map?)?.cast<String, dynamic>() ?? const {};
     final stops = ((bg['stops'] as List?) ?? const []).cast<String>();
     final size = StoreSize.byId(c.storeSet['size']);
+    final kind = size == StoreSize.ipad13 ? DeviceKind.tablet : DeviceKind.phone;
+    final device = c.storeSet['device'] as String? ?? size.device;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PanelSection(
@@ -68,6 +71,14 @@ class SetPanel extends StatelessWidget {
             label: 'Direction', value: numOf(bg, 'angle', 100), min: 0, max: 360, format: degrees,
             onChanged: (v) => c.update('set', {'background': {'stops': stops, 'angle': v}}),
           ),
+        ]),
+      ),
+      const SizedBox(height: 20),
+      PanelSection(
+        title: 'Device · every phone in the set',
+        child: Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final e in deviceCatalog.where((e) => e.kind == kind))
+            _DeviceChip(label: e.label, selected: e.id == device, onTap: () => c.command('setDevice', e.id)),
         ]),
       ),
       const SizedBox(height: 20),
@@ -113,6 +124,34 @@ class _GradientChip extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DeviceChip extends StatelessWidget {
+  const _DeviceChip({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      label: label,
+      selected: selected,
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? const Color(0x242F62E0) : const Color(0x0AFFFFFF),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: selected ? BezelColors.accentLine : BezelColors.stroke),
+        ),
+        child: Text(label, style: BezelType.label),
       ),
     );
   }
