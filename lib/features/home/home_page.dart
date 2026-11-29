@@ -9,6 +9,7 @@ import 'home_header.dart';
 import 'navigate.dart';
 import 'prefetch_devices.dart';
 import 'project_card.dart';
+import 'start_with_card.dart';
 
 /// Home: the cobalt header with New project, then every saved project as a
 /// card, newest first.
@@ -25,6 +26,16 @@ class HomePage extends ConsumerWidget {
       color: BezelColors.canvas,
       child: CustomScrollView(slivers: [
         SliverToBoxAdapter(child: HomeHeader(onNewProject: () => context.newProject(ref))),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(40, 34, 40, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Start with', style: BezelType.title.copyWith(fontSize: 16)),
+              const SizedBox(height: 16),
+              const StartWithCard(),
+            ]),
+          ),
+        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(40, 34, 40, 16),
