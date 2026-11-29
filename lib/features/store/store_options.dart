@@ -1,8 +1,8 @@
 /// The sizes a store set can be exported at. [id] is what the set saves.
 enum StoreSize {
-  iphone69('App Store · iPhone 6.9″', 1320, 2868, 'Required. Apple scales it for smaller iPhones.', 'iphone-17-pro-max'),
+  iphone69('App Store · iPhone 6.9″', 1320, 2868, 'Required. Apple scales it for smaller iPhones.', 'iphone-13-pro-max'),
   ipad13('App Store · iPad 13″', 2064, 2752, 'Needed if your app runs on iPad.', 'ipad-pro'),
-  play('Google Play · Phone', 1080, 1920, 'Portrait, 9:16.', 'iphone-17-pro-max');
+  play('Google Play · Phone', 1080, 1920, 'Portrait, 9:16.', 'iphone-13-pro-max');
 
   const StoreSize(this.label, this.width, this.height, this.note, this.device);
 
