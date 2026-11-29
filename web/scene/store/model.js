@@ -4,9 +4,9 @@
 // (behind), phones, then text (on top); within a layer, in list order.
 
 export const SIZES = {
-  iphone69: { w: 1320, h: 2868, device: 'iphone-17-pro-max' },
+  iphone69: { w: 1320, h: 2868, device: 'iphone-13-pro-max' },
   ipad13: { w: 2064, h: 2752, device: 'ipad-pro' },
-  play: { w: 1080, h: 1920, device: 'iphone-17-pro-max' },
+  play: { w: 1080, h: 1920, device: 'iphone-13-pro-max' },
 };
 
 export const MAX_SCREENS = 10;
