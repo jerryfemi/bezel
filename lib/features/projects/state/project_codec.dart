@@ -43,16 +43,10 @@ Map<String, dynamic> captureProject(Ref ref) {
     'light': ref.read(lightProvider).toMap(),
     'timeline': ref.read(timelineProvider).toMap(),
     'tracks': tracks.toMap(),
-    'assets': [
-      for (final id in usedAssetIds(tracks))
-        if (assets[id] != null) assets[id]!.toMap(),
-    ],
+    // The whole library, so files not yet on the timeline survive a reload.
+    'assets': [for (final a in assets.values) a.toMap()],
   };
 }
-
-/// Every media file the clips point at.
-Set<String> usedAssetIds(Tracks tracks) =>
-    {for (final c in tracks.screens) c.assetId, for (final c in tracks.audio) c.assetId};
 
 /// Puts [doc] into the editor and the 3D view. Missing fields fall back to
 /// the defaults, so a blank doc gives a fresh project.
