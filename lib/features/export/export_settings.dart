@@ -6,7 +6,7 @@ enum ExportFormat {
   mp4('MP4', 'Best for sharing anywhere'),
   webm('WebM', 'Smaller, for the web'),
   gif('GIF', 'Loops in READMEs and chats'),
-  png('PNG', 'A still of the current frame');
+  png('PNG', 'A still image, one for each screen clip');
 
   const ExportFormat(this.label, this.hint);
 
