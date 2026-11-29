@@ -4,6 +4,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app/theme/bezel_metrics.dart';
 import 'app/theme/bezel_theme.dart';
+import 'app/theme/font_preload.dart';
 import 'app/router.dart';
 import 'core/widgets/ui_scale.dart';
 import 'features/projects/data/project_store.dart';
@@ -11,7 +12,7 @@ import 'features/projects/data/project_store.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy(); // /studio/abc rather than /#/studio/abc
-  await ProjectStore.init();
+  await Future.wait([ProjectStore.init(), preloadFonts()]);
   runApp(const ProviderScope(child: BezelApp()));
 }
 
