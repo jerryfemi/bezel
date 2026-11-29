@@ -18,6 +18,8 @@ const PAD = { side: 28, top: 34, bottom: 22 };
 
 function mount(host, onChange = () => {}, onState = () => {}, onRequest = () => {}) {
   host.style.position = 'relative';
+  host.style.userSelect = 'none';
+  host.style.webkitUserSelect = 'none';
   const layerCanvas = (z) => {
     const c = document.createElement('canvas');
     Object.assign(c.style, { position: 'absolute', zIndex: String(z), pointerEvents: 'none' });
@@ -185,6 +187,7 @@ function mount(host, onChange = () => {}, onState = () => {}, onRequest = () => 
       if (item?.type === 'phone') change(() => { item.asset = asset; });
     },
     select(id) { select(id || null); },
+    setDevice(id) { change((s) => { s.device = id; }); phones.setDevice(id).then(schedule); },
     relayout(layout) {
       const assets = layer(set, 'phone').map((p) => p.asset).filter(Boolean);
       change((s) => { Object.assign(s, seedLayout(layout, s, assets), { layout }); });
