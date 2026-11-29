@@ -64,6 +64,7 @@ class StoreController extends ChangeNotifier {
 
   void onChange(String json) {
     storeSet = (jsonDecode(json) as Map).cast<String, dynamic>();
+    if (!_disposed) notifyListeners(); // the panels show the set (device, background…)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 700), save);
   }

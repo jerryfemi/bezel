@@ -15,11 +15,25 @@ class StartWithCard extends StatelessWidget {
       height: 280,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF15171D), Color(0xFF111A3A)]),
+        color: const Color(0xFF111A3A),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: BezelColors.stroke),
+        image: const DecorationImage(
+          image: AssetImage('assets/home/store-card.webp'),
+          fit: BoxFit.cover,
+          alignment: Alignment.centerRight,
+          filterQuality: FilterQuality.medium,
+        ),
       ),
-      child: Row(children: [
+      child: DecoratedBox(
+        // Solid behind the words, clear by the middle.
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xF20B1029), Color(0xCC0B1029), Color(0x000B1029)],
+            stops: [0, 0.32, 0.6],
+          ),
+        ),
+        child: Row(children: [
         SizedBox(
           width: 420,
           child: Padding(
@@ -62,19 +76,8 @@ class StartWithCard extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 32, 28),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset('assets/home/store-card.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
-              ),
-            ),
-          ),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 }
