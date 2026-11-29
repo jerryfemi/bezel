@@ -51,6 +51,25 @@ class HomePage extends ConsumerWidget {
             ]),
           ),
         ),
+        if (projects.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(40, 0, 40, 48),
+              child: Container(
+                height: 160,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: BezelColors.stroke),
+                ),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('No projects yet', style: BezelType.title),
+                  const SizedBox(height: 6),
+                  Text('Start one with New project, or make a store set above.', style: BezelType.caption),
+                ]),
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(40, 0, 40, 48),
           sliver: SliverGrid(
