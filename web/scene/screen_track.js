@@ -174,7 +174,7 @@ export function createScreenTrack(stage, device, assets) {
   };
 }
 
-function prepare(texture, mediaAspect, screenAspect) {
+export function prepare(texture, mediaAspect, screenAspect) {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.flipY = false; // the prepared screen UVs use glTF's top-left origin
   cover(texture, mediaAspect, screenAspect);
