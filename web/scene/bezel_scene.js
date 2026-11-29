@@ -15,6 +15,7 @@ import { createZoom } from './zoom.js';
 import { createPlayer } from './player.js';
 import { exportClip } from './export/exporter.js';
 import { prefetchDevices } from './prefetch.js';
+import { BezelStore } from './store/store_scene.js';
 
 function mount(host, onPose, onTime, onPosition) {
   const stage = createStage(host);
@@ -199,4 +200,5 @@ function mount(host, onPose, onTime, onPosition) {
 }
 
 window.BezelScene = { mount, prefetchDevices };
+window.BezelStore = BezelStore;
 window.dispatchEvent(new Event('bezel-scene-ready'));
