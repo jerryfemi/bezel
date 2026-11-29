@@ -107,6 +107,10 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
     state = ProjectsState(currentId: state.currentId, projects: ProjectStore.all());
   }
 
+  /// Re-reads the saved list (a store set saved itself).
+  void refresh() =>
+      state = ProjectsState(currentId: state.currentId, projects: ProjectStore.all());
+
   /// Saves the open project straight away (going back to Home, so its card
   /// shows the latest frame).
   Future<void> saveNow() async {
