@@ -45,4 +45,9 @@ class BezelIcons {
   static const IconData volume = LucideIcons.volume2;
   static const IconData muted = LucideIcons.volumeX;
   static const IconData lock = LucideIcons.lock;
+  static const IconData copy = LucideIcons.copy;
+  static const IconData shape = LucideIcons.circle;
+  static const IconData minus = LucideIcons.minus;
+  static const IconData forward = LucideIcons.arrowUp;
+  static const IconData backward = LucideIcons.arrowDown;
 }
