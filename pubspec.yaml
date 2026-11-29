@@ -67,6 +67,7 @@ flutter:
 
   assets:
     - assets/home/
+    - assets/google_fonts/
 
   # To add assets to your application, add an assets section, like this:
 
