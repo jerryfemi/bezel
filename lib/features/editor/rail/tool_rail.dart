@@ -19,40 +19,49 @@ class ToolRail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activeToolProvider);
-    final moving = ref.watch(sceneInteractionModeProvider) == SceneInteractionMode.move;
+    final moving =
+        ref.watch(sceneInteractionModeProvider) == SceneInteractionMode.move;
 
     final toggleMove = SceneCommands(ref).toggleMove;
 
     return FloatingSurface(
       radius: 14,
       padding: const EdgeInsets.all(6),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        for (final tool in EditorTool.values)
-          RailButton(
-            icon: tool.icon,
-            label: tool.label,
-            selected: tool == active,
-            tooltip: '${tool.label}  ·  ${EditorTool.values.indexOf(tool) + 1}',
-            onTap: () {
-              ref.read(exportSheetOpenProvider.notifier).state = false;
-              ref.read(activeToolProvider.notifier).toggle(tool);
-            },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final tool in EditorTool.values)
+            RailButton(
+              icon: tool.icon,
+              label: tool.label,
+              selected: tool == active,
+              tooltip:
+                  '${tool.label}  ·  ${EditorTool.values.indexOf(tool) + 1}',
+              onTap: () {
+                ref.read(exportSheetOpenProvider.notifier).state = false;
+                ref.read(activeToolProvider.notifier).toggle(tool);
+              },
+            ),
+          Container(
+            height: 1,
+            width: 28,
+            color: BezelColors.stroke,
+            margin: const EdgeInsets.symmetric(vertical: 6),
           ),
-        Container(
-          height: 1, width: 28, color: BezelColors.stroke,
-          margin: const EdgeInsets.symmetric(vertical: 6),
-        ),
-        Tooltip(
-          message: moving ? 'Back to turning the device  ·  M' : 'Move the device  ·  M'
-          waitDuration: const Duration(milliseconds: 400),
-          child: RailButton(
-            icon: BezelIcons.move,
-            label: 'Move',
-            selected: moving,
-            onTap: toggleMove,
+          Tooltip(
+            message: moving
+                ? 'Back to turning the device  ·  M'
+                : 'Move the device  ·  M',
+            waitDuration: const Duration(milliseconds: 400),
+            child: RailButton(
+              icon: BezelIcons.move,
+              label: 'Move',
+              selected: moving,
+              onTap: toggleMove,
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
