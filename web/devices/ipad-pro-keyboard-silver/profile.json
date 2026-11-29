@@ -1,0 +1,28 @@
+{
+  "id": "ipad-pro-keyboard-silver",
+  "name": "iPad Pro + Keyboard (silver)",
+  "model": "model.glb",
+  "size": {
+    "width": 1.3088,
+    "height": 1,
+    "depth": 1.3986
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.3391
+    }
+  ],
+  "kind": "tablet",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#D8D8DA",
+      "frame": "#D8D8DA",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

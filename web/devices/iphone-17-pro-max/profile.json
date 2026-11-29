@@ -1,0 +1,27 @@
+{
+  "id": "iphone-17-pro-max",
+  "name": "iPhone 17 Pro Max",
+  "model": "model.glb",
+  "size": {
+    "width": 0.4847,
+    "height": 1,
+    "depth": 0.0809
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 0.4617
+    }
+  ],
+  "kind": "phone",
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#F26B2A",
+      "frame": "#F26B2A",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

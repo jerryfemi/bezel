@@ -1,5 +1,6 @@
-// Where the device and the caption sit in the frame.
-// Narrow frames (taller than wide) always put the caption above the device.
+// Where the caption sits in the frame, and how the device makes room for it.
+// The room-making offset sits on the pivot, under the user's own Move
+// position (on the placement group), so the two add up and never fight.
 import { FRAME_HEIGHT } from './stage.js';
 
 export function resolveSide(caption, aspect) {
@@ -14,15 +15,21 @@ export function captionBox(side, w, h) {
   return { x, y: h * 0.1, w: w * 0.38, h: h * 0.8 };
 }
 
-/** Moves and scales the device pivot to make room for the caption. */
-export function placeDevice(pivot, side, aspect) {
+/**
+ * Moves and scales the device pivot to make room for the caption. Wide
+ * devices (laptops, a tablet on a keyboard) shrink to fit the frame's width;
+ * devices are prepared 1 unit tall, so [deviceWidth] is their width-to-height.
+ */
+export function placeDevice(pivot, side, aspect, deviceWidth = 0.5) {
   const visibleWidth = FRAME_HEIGHT * aspect;
+  const room = side === 'left' || side === 'right' ? 0.55 : 0.86;
+  const fit = Math.min(1, (visibleWidth * room) / deviceWidth);
   pivot.position.set(0, 0, 0);
-  pivot.scale.setScalar(1);
+  pivot.scale.setScalar(fit);
   if (side === 'left') pivot.position.x = visibleWidth * 0.2;
   if (side === 'right') pivot.position.x = -visibleWidth * 0.2;
   if (side === 'above') {
-    pivot.scale.setScalar(0.72);
+    pivot.scale.setScalar(Math.min(0.72, fit));
     pivot.position.y = -FRAME_HEIGHT * 0.13;
   }
 }

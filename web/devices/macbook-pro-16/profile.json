@@ -1,0 +1,28 @@
+{
+  "id": "macbook-pro-16",
+  "name": "MacBook Pro 16\"",
+  "model": "model.glb",
+  "size": {
+    "width": 1.4923,
+    "height": 1,
+    "depth": 1.4158
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.5451
+    }
+  ],
+  "kind": "computer",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#B0B2B4",
+      "frame": "#B0B2B4",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

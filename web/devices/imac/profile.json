@@ -1,0 +1,28 @@
+{
+  "id": "imac",
+  "name": "iMac",
+  "model": "model.glb",
+  "size": {
+    "width": 1.1944,
+    "height": 1,
+    "depth": 0.2596
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.7946
+    }
+  ],
+  "kind": "computer",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#C9D6E8",
+      "frame": "#C9D6E8",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

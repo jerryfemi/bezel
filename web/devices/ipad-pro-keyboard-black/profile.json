@@ -1,0 +1,28 @@
+{
+  "id": "ipad-pro-keyboard-black",
+  "name": "iPad Pro + Keyboard",
+  "model": "model.glb",
+  "size": {
+    "width": 1.3054,
+    "height": 1,
+    "depth": 1.403
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.3346
+    }
+  ],
+  "kind": "tablet",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#1F1F21",
+      "frame": "#1F1F21",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

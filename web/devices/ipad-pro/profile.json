@@ -1,0 +1,28 @@
+{
+  "id": "ipad-pro",
+  "name": "iPad Pro",
+  "model": "model.glb",
+  "size": {
+    "width": 0.829,
+    "height": 1,
+    "depth": 0.0367
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 0.7561
+    }
+  ],
+  "kind": "tablet",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#2A2A2C",
+      "frame": "#2A2A2C",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

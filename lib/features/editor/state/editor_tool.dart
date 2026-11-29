@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// The tools in the bottom-right dock, in display order.
+import '../../../app/theme/bezel_icons.dart';
+
+/// The tools on the left rail, top to bottom. Each opens a panel beside it.
+/// Settings for the video as a whole (size, background, light) are in the
+/// right panel when nothing is selected.
 enum EditorTool {
-  device('Device', Icons.phone_iphone_outlined),
-  media('Media', Icons.play_circle_outline),
-  pose('Pose', Icons.threed_rotation),
-  background('Background', Icons.wallpaper_outlined),
-  text('Text', Icons.text_fields),
-  light('Light', Icons.light_mode_outlined);
+  device('Device', BezelIcons.device),
+  media('Media', BezelIcons.media),
+  text('Text', BezelIcons.text),
+  motion('Motion', BezelIcons.motionTool),
+  audio('Audio', BezelIcons.audio);
 
   const EditorTool(this.label, this.icon);
 

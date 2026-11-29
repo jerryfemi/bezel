@@ -11,6 +11,7 @@ import {
   CANONICAL, canonicaliseMaterials, blankScreen, splitByMesh, stripTransmission,
 } from './materials.mjs';
 import { planarScreenUVs } from './screen_uv.mjs';
+import { insetScreen } from './frame_inset.mjs';
 import { optimize } from './optimize.mjs';
 import { buildProfile } from './profile.mjs';
 
@@ -26,6 +27,7 @@ for (const device of devices.filter((d) => !only || d.id === only)) {
   canonicaliseMaterials(doc, device.materials);
   stripTransmission(doc);
   blankScreen(doc);
+  insetScreen(doc, device.insetScreen);
   const aspect = planarScreenUVs(doc);
   await optimize(doc);
 

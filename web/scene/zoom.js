@@ -4,7 +4,7 @@ const MIN = 0.5;
 const MAX = 2.5;
 const WHEEL_SPEED = 0.0015;
 
-export function createZoom(stage, group, onChange) {
+export function createZoom(stage, group, onChange, onGrab = () => {}) {
   const el = stage.renderer.domElement;
   const pointers = new Map();
   let zoom = 1;
@@ -26,12 +26,13 @@ export function createZoom(stage, group, onChange) {
     e.preventDefault(); // trackpad pinch arrives as ctrl+wheel; never scroll the page
     // Trackpad pinch sends many small deltas, a mouse wheel a few large ones;
     // the same rate suits both. Line-based deltas are scaled to pixels.
+    onGrab();
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     set(zoom * Math.exp(-dy * WHEEL_SPEED));
   };
   const onDown = (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) pinchStart = { spread: spread(), zoom };
+    if (pointers.size === 2) { onGrab(); pinchStart = { spread: spread(), zoom }; }
   };
   const onMove = (e) => {
     if (!pointers.has(e.pointerId)) return;

@@ -1,0 +1,28 @@
+{
+  "id": "ipad-mini",
+  "name": "iPad mini",
+  "model": "model.glb",
+  "size": {
+    "width": 0.6893,
+    "height": 1,
+    "depth": 0.045
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 0.6618
+    }
+  ],
+  "kind": "tablet",
+  "defaultZoom": 0.7,
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#8E8AA8",
+      "frame": "#8E8AA8",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

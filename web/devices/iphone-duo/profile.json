@@ -1,0 +1,27 @@
+{
+  "id": "iphone-duo",
+  "name": "iPhone Duo (fold)",
+  "model": "model.glb",
+  "size": {
+    "width": 1.404,
+    "height": 1,
+    "depth": 0.0954
+  },
+  "screens": [
+    {
+      "id": "front",
+      "aspect": 1.4297
+    }
+  ],
+  "kind": "phone",
+  "finishes": [
+    {
+      "id": "original",
+      "name": "Original",
+      "body": "#E8E4DC",
+      "frame": "#E8E4DC",
+      "tint": false
+    }
+  ],
+  "defaultFinish": "original"
+}

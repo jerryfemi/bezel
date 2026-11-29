@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Renders Bezel's own marketing images with the real 3D scene: a device with
+  a screenshot on it, on a transparent background, saved as PNG.
+
+  Serve the repo root (python -m http.server), then open
+  /tool/render_shots/render.html?screen=stride.png&turn=-22&tilt=8&zoom=1&size=900
+  render.py drives this page for every shot in shots.json.
+-->
+<html>
+<head><meta charset="utf-8"><title>Bezel shot</title>
+<style>html,body{margin:0;background:transparent}#host{position:absolute;inset:0}</style>
+</head>
+<body>
+<div id="host"></div>
+<script type="module">
+  import '../../web/scene/bezel_scene.js';
+
+  const q = new URLSearchParams(location.search);
+  const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+  const host = document.getElementById('host');
+  window.onerror = (m) => { window.shot = 'error:' + m; };
+  const scene = window.BezelScene.mount(host);
+
+  await scene.loadDevice(`../../web/devices/${q.get('device') ?? 'iphone-13-pro-max'}/`, q.get('finish'));
+  await scene.setBackground(JSON.stringify({ style: 'transparent', color: '#000000' }));
+  scene.setLight(JSON.stringify({ angle: num('light', 300), intensity: 0.85, reflections: true }));
+  scene.addAsset('screen', `screens/${q.get('screen')}`, 'image');
+  scene.setTracks(JSON.stringify({
+    captions: [], audio: [],
+    screens: [{ id: 's', start: 0, end: 3, assetId: 'screen', inPoint: 0, volume: 1 }],
+  }));
+  scene.setPose(num('turn', -20), num('tilt', 6), num('zoom', 1));
+  scene.seek(0.5);
+
+  // Wait for the screenshot texture to load and a few frames to draw.
+  await new Promise((r) => setTimeout(r, Number(q.get("wait") ?? 2500)));
+  const canvas = host.querySelector('canvas');
+  window.shot = canvas.toDataURL('image/png');
+</script>
+</body>
+</html>

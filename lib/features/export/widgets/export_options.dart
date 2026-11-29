@@ -7,6 +7,10 @@ import '../../../core/widgets/panel_section.dart';
 import '../../../core/widgets/segmented_control.dart';
 import '../../editor/state/frame_shape.dart';
 import '../../motion/state/timeline_provider.dart';
+import '../../scene3d/scene_specs.dart';
+import '../../tools/background/background_provider.dart';
+import '../../timeline/model/tracks.dart';
+import '../../timeline/state/tracks_provider.dart';
 import '../export_settings.dart';
 import '../state/export_provider.dart';
 import 'export_estimate.dart';
@@ -20,8 +24,10 @@ class ExportOptions extends ConsumerWidget {
     final settings = ref.watch(exportProvider).settings;
     final shape = ref.watch(frameShapeProvider);
     final notifier = ref.read(exportProvider.notifier);
-    final timeline = ref.watch(timelineProvider);
-    final seconds = timeline.isEmpty ? 3.0 : timeline.duration;
+    final length = clipLength(ref.watch(tracksProvider), ref.watch(timelineProvider).duration);
+    final seconds = length > 0 ? length : stillSeconds;
+    final transparent =
+        ref.watch(backgroundProvider.select((b) => b.style == BackgroundStyle.transparent));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PanelSection(
@@ -33,11 +39,18 @@ class ExportOptions extends ConsumerWidget {
           labelOf: (f) => f.label, onChanged: (f) => notifier.update(settings.copyWith(format: f)),
         ),
       ),
+      if (transparent) ...[
+        const SizedBox(height: 8),
+        Text(
+          settings.format.keepsTransparency
+              ? 'The background stays see-through in this PNG.'
+              : 'Videos can\'t be see-through yet, so they get the background colour.',
+          style: BezelType.caption.copyWith(color: BezelColors.textSecondary),
+        ),
+      ],
       const SizedBox(height: 16),
       PanelSection(
         title: 'Shape',
-        trailing: Text(shape.usedFor,
-            style: BezelType.caption.copyWith(color: BezelColors.textSecondary)),
         child: SegmentedControl<FrameShape>(
           options: FrameShape.values, selected: shape, labelOf: (s) => s.label,
           onChanged: (s) => ref.read(frameShapeProvider.notifier).state = s,
@@ -64,7 +77,7 @@ class ExportOptions extends ConsumerWidget {
         ),
       ],
       const SizedBox(height: 16),
-      ExportEstimate(settings: settings, shape: shape, seconds: seconds, hasMotion: !timeline.isEmpty),
+      ExportEstimate(settings: settings, shape: shape, seconds: seconds, hasMotion: length > 0),
     ]);
   }
 }
