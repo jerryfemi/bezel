@@ -38,7 +38,7 @@ export function attachInput(el, ctx) {
       const b = boxes.get(texts[i].id);
       if (b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return texts[i].id;
     }
-    const phone = ctx.hitPhone(p.x, p.y);
+    const phone = ctx.hitPhone(p.x, p.y) ?? phoneBoxAt(p);
     if (phone) return phone;
     const circles = layer(set, 'circle');
     const edge = GRAB / ctx.geo().s;
@@ -46,6 +46,21 @@ export function attachInput(el, ctx) {
       const c = circles[i];
       const d = Math.hypot(p.x - c.x, p.y - c.y);
       if (c.ring ? Math.abs(d - c.r) <= edge : d <= c.r) return c.id;
+    }
+    return null;
+  };
+
+  /** Backup for the 3D hit test: inside a phone's (rolled) outline. */
+  const phoneBoxAt = (p) => {
+    const phones = layer(ctx.set(), 'phone');
+    for (let i = phones.length - 1; i >= 0; i--) {
+      const f = frame(phones[i]);
+      const a = (-f.angle * Math.PI) / 180;
+      const dx = p.px - f.cx;
+      const dy = p.py - f.cy;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a);
+      const ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.abs(lx) <= f.w / 2 && Math.abs(ly) <= f.h / 2) return phones[i].id;
     }
     return null;
   };
@@ -59,6 +74,7 @@ export function attachInput(el, ctx) {
 
   const onDown = (e) => {
     if (e.button !== 0 || ctx.editing()) return;
+    e.preventDefault(); // no text selection on double-click
     el.focus({ preventScroll: true });
     const p = point(e);
     const kind = handleAt(p);
@@ -123,10 +139,17 @@ export function attachInput(el, ctx) {
     });
   };
 
-  const onUp = () => {
+  const onUp = (e) => {
     if (!drag) return;
+    const { kind, id, start } = drag;
     drag = null;
     ctx.end();
+    // A tap (not a drag) on a phone with no screenshot asks for one.
+    const p = point(e);
+    const item = ctx.set().items.find((i) => i.id === id);
+    if (kind === 'move' && item?.type === 'phone' && !item.asset && Math.hypot(p.px - start.px, p.py - start.py) < 4) {
+      ctx.request('replace', id);
+    }
   };
 
   const onDouble = (e) => {
@@ -161,6 +184,8 @@ export function attachInput(el, ctx) {
 
   el.tabIndex = 0;
   el.style.outline = 'none';
+  el.style.userSelect = 'none';
+  el.style.webkitUserSelect = 'none';
   el.addEventListener('pointerdown', onDown);
   el.addEventListener('pointermove', onMove);
   el.addEventListener('pointerup', onUp);
