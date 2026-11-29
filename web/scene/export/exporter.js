@@ -6,6 +6,7 @@ import { createVideoEncoder } from './encode_video.js';
 import { createGifEncoder, GIF_FPS } from './encode_gif.js';
 import { mixAudio } from './mix_audio.js';
 import { pickAudioCodec } from './encode_audio.js';
+import { zipFiles } from './zip.js';
 
 const STILL_CLIP_SECONDS = 3; // a clip with nothing timed exports as a 3 s hold
 
@@ -24,11 +25,7 @@ export async function exportClip(ctx, settings, onProgress, isCancelled) {
   stage.setRenderSize(width, height, 1);
 
   try {
-    if (format === 'png') {
-      stage.renderer.render(stage.scene, stage.camera);
-      const blob = await new Promise((r) => stage.renderer.domElement.toBlob(r, 'image/png'));
-      return download(blob, `${name}.png`);
-    }
+    if (format === 'png') return await exportStills(ctx, name, onProgress, isCancelled);
 
     const fps = format === 'gif' ? GIF_FPS : settings.fps;
     const timeline = ctx.timeline();
@@ -64,6 +61,38 @@ export async function exportClip(ctx, settings, onProgress, isCancelled) {
     restoreSize();
     ctx.restore?.();
   }
+}
+
+/**
+ * One screen clip: the frame as it looks now. Several: one PNG per clip, each
+ * taken just after the clip starts, in a .zip.
+ */
+async function exportStills(ctx, name, onProgress, isCancelled) {
+  const { stage } = ctx;
+  const capture = () => {
+    stage.renderer.render(stage.scene, stage.camera);
+    return new Promise((r) => stage.renderer.domElement.toBlob(r, 'image/png'));
+  };
+  const clips = [...(ctx.tracks().screens ?? [])].sort((a, b) => a.start - b.start);
+  if (clips.length < 2) {
+    onProgress(1, 1);
+    return download(await capture(), `${name}.png`);
+  }
+  const timeline = ctx.timeline();
+  const files = [];
+  for (let i = 0; i < clips.length; i++) {
+    if (isCancelled()) return null;
+    const clip = clips[i];
+    const t = clip.start + Math.min(0.1, (clip.end - clip.start) / 2);
+    const pose = poseAt(timeline, t);
+    if (pose) ctx.applyPose(pose);
+    ctx.backdrop.setTime(t);
+    await ctx.screen()?.prepareFrame(t);
+    const number = String(i + 1).padStart(2, '0');
+    files.push({ name: `${name}-${number}.png`, blob: await capture() });
+    onProgress(i + 1, clips.length);
+  }
+  return download(await zipFiles(files), `${name}.zip`);
 }
 
 function download(blob, filename) {
