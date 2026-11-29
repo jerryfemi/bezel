@@ -7,6 +7,7 @@ import '../projects/data/project_store.dart';
 import '../projects/state/projects_provider.dart';
 import 'home_header.dart';
 import 'navigate.dart';
+import 'prefetch_devices.dart';
 import 'project_card.dart';
 
 /// Home: the cobalt header with New project, then every saved project as a
@@ -19,6 +20,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final projects = ref.watch(projectsProvider).projects;
+    prefetchDevices(projects);
     return Material(
       color: BezelColors.canvas,
       child: CustomScrollView(slivers: [
