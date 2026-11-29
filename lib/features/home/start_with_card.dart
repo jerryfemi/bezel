@@ -12,10 +12,10 @@ class StartWithCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 250,
+      height: 280,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF15171D),
+        gradient: const LinearGradient(colors: [Color(0xFF15171D), Color(0xFF111A3A)]),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: BezelColors.stroke),
       ),
@@ -29,9 +29,7 @@ class StartWithCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  height: 22,
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0x24C8FF3D),
                     borderRadius: BorderRadius.circular(999),
@@ -49,8 +47,8 @@ class StartWithCard extends StatelessWidget {
                   onTap: () => showNewSetDialog(context),
                   label: 'Make a set',
                   child: Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    height: 42,
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
                     decoration: BoxDecoration(color: BezelColors.textPrimary, borderRadius: BorderRadius.circular(999)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text('Make a set',
@@ -66,9 +64,9 @@ class StartWithCard extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 22, 0, 22),
+            padding: const EdgeInsets.fromLTRB(24, 28, 32, 28),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.centerRight,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.asset('assets/home/store-card.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
