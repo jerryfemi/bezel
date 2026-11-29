@@ -167,9 +167,9 @@ class ProjectsNotifier extends Notifier<ProjectsState> {
     });
     await ProjectStore.put(doc);
 
-    // Store new media files, and forget ones no clip uses any more.
-    final used = usedAssetIds(ref.read(tracksProvider));
+    // Store new media files, and forget ones taken out of the library.
     final assets = ref.read(assetsProvider);
+    final used = assets.keys.toSet();
     for (final assetId in used.difference(_savedAssets)) {
       final asset = assets[assetId];
       if (asset == null) continue;
