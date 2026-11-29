@@ -14,6 +14,7 @@ import { applyLight } from './lighting.js';
 import { createZoom } from './zoom.js';
 import { createPlayer } from './player.js';
 import { exportClip } from './export/exporter.js';
+import { prefetchDevices } from './prefetch.js';
 
 function mount(host, onPose, onTime, onPosition) {
   const stage = createStage(host);
@@ -30,14 +31,18 @@ function mount(host, onPose, onTime, onPosition) {
   const report = () => onPose?.(orbit.pose.turn, orbit.pose.tilt, zoom.value);
   const reportPosition = (x, y) => onPosition?.(x, y);
   let orbit = null;
+  let player = null;
+  // While playing, the player sets the pose every frame from the keyframes, so
+  // a hand on the device pauses first; the new pose then stays until play/seek.
+  const pauseForEdit = () => { if (player?.playing) player.pause(); };
   const zoom = createZoom(stage, zoomGroup, () => {
     report();
     orbit?.refresh();
-  });
+  }, pauseForEdit);
   orbit = createOrbit(stage, (turn, tilt) => {
     pivot.rotation.set(THREE.MathUtils.degToRad(tilt), THREE.MathUtils.degToRad(turn), 0, 'YXZ');
     report();
-  }, zoom.pinching, placement, () => device?.root, reportPosition);
+  }, zoom.pinching, placement, () => device?.root, reportPosition, pauseForEdit);
   const applyPose = (p) => {
     zoom.set(p.zoom);
     orbit.setPose(p.turn, p.tilt);
@@ -49,7 +54,7 @@ function mount(host, onPose, onTime, onPosition) {
   let tracks = { captions: [], screens: [], audio: [] };
   let screen = null; // created per device (it owns the screen material)
   const clipsEnd = () => Math.max(0, ...[...tracks.captions, ...tracks.screens, ...tracks.audio].map((c) => c.end));
-  const player = createPlayer(stage, applyPose, (time, playing) => {
+  player = createPlayer(stage, applyPose, (time, playing) => {
     // At the very end, show the last frame rather than what comes after it.
     const shown = Math.min(time, Math.max(0, player.duration - 1e-3));
     backdrop?.setTime(shown);
@@ -193,5 +198,5 @@ function mount(host, onPose, onTime, onPosition) {
   };
 }
 
-window.BezelScene = { mount };
+window.BezelScene = { mount, prefetchDevices };
 window.dispatchEvent(new Event('bezel-scene-ready'));
