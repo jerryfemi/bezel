@@ -11,6 +11,9 @@ external JSPromise<JSAny?> get bezelSceneReady;
 extension type BezelSceneApi._(JSObject _) implements JSObject {
   external SceneHandle mount(
       JSObject host, JSFunction onPose, JSFunction onTime, JSFunction onPosition);
+
+  /// Warms the cache with these device folders (web/scene/prefetch.js).
+  external JSPromise<JSAny?> prefetchDevices(JSArray<JSString> baseUrls);
 }
 
 extension type SceneHandle._(JSObject _) implements JSObject {
