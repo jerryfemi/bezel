@@ -219,6 +219,16 @@ class TracksNotifier extends Notifier<Tracks> {
     });
   }
 
+  /// Deletes every clip of [assetId] in one undo step.
+  void deleteClipsOf(String assetId) {
+    if (![...state.screens, ...state.audio].any((c) => c.assetId == assetId)) return;
+    ref.read(editHistoryProvider.notifier).breakStep();
+    _set(state.copyWith(
+      screens: state.screens.where((c) => c.assetId != assetId).toList(),
+      audio: state.audio.where((c) => c.assetId != assetId).toList(),
+    ));
+  }
+
   // ---- Whole-state --------------------------------------------------------
 
   /// Opening a project: replaces everything without an undo step.
