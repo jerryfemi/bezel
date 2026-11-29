@@ -25,7 +25,7 @@ class StoreBottomBar extends StatelessWidget {
         radius: 14,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         child: Row(children: [
-          ChipButton(icon: BezelIcons.device, label: 'Add phone', onTap: c.addPhones),
+          ChipButton(icon: BezelIcons.device, label: 'Add phone', onTap: () => c.command('addPhone')),
           const SizedBox(width: 6),
           ChipButton(icon: BezelIcons.text, label: 'Add text', onTap: () => c.command('addText')),
           const SizedBox(width: 6),
@@ -46,7 +46,7 @@ class StoreBottomBar extends StatelessWidget {
           ),
           Text('of $maxStoreScreens', style: BezelType.caption),
           const Spacer(),
-          Text('Double-click text to type · drag the round handle to turn a phone',
+          Text('Tap an empty phone to add a screenshot · double-click text to type',
               style: BezelType.caption),
           const SizedBox(width: 14),
           Text('Cut lines', style: BezelType.label),
