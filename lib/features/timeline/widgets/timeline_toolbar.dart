@@ -111,7 +111,7 @@ class TimelineToolbar extends ConsumerWidget {
         IconToolButton(
           icon: folded ? BezelIcons.chevronUp : BezelIcons.chevronDown,
           tooltip: folded ? 'Show the timeline' : 'Fold the timeline',
-          onTap: () => ref.read(timelineFoldedProvider.notifier).state = !folded,
+          onTap: () => ref.read(timelineFoldedProvider.notifier).toggle(),
           size: 32,
         ),
       ]),
