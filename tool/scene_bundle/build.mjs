@@ -1,9 +1,8 @@
 // Run after `flutter build web` (from this folder: npm install, then npm run build).
 //
 // Bundles build/web/scene/bezel_scene.js and everything it imports into one
-// minified file named after its content hash, points index.html at it, and
-// removes the loose module files. Browsers then always fetch the new scene
-// after a deploy instead of mixing cached modules from an older one.
+// minified file named after its content hash and points index.html at it.
+// Browsers then always fetch the new scene after a deploy.
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, rm, readdir } from 'node:fs/promises';
@@ -35,10 +34,10 @@ const code = result.outputFiles[0].contents;
 const hash = createHash('sha256').update(code).digest('hex').slice(0, 10);
 const name = `bezel_scene.${hash}.js`;
 
-// Remove the loose modules (keep non-JS files such as vendor/THREE_LICENSE).
-for (const entry of await readdir(sceneDir, { recursive: true })) {
-  if (entry.endsWith('.js')) await rm(join(sceneDir, entry));
-}
+// Remove only the old entry file. The other loose modules stay: the landing
+// page's live phone imports scene/device.js, finish.js, screen_track.js and
+// vendor/three_bundle.js directly. The studio itself only loads the bundle.
+await rm(join(sceneDir, 'bezel_scene.js'));
 await writeFile(join(sceneDir, name), code);
 
 const indexPath = join(web, 'index.html');
