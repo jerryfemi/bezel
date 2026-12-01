@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../scene3d/scene_specs.dart';
+import '../../text/model/text_spec.dart';
 import '../../timeline/model/clips.dart';
 import '../../timeline/model/tracks.dart';
 import '../../timeline/state/assets_provider.dart';
@@ -46,7 +46,7 @@ Future<Tracks> tracksFromLegacy(Ref ref, ProjectDoc doc) async {
         id: 'c_legacy',
         start: 0,
         end: math.max(length, screens.isEmpty ? 0.0 : screens.last.end),
-        spec: CaptionSpec.fromMap(caption).copyWith(enabled: true),
+        spec: TextSpec.fromCaption(caption),
       ),
   ];
   return Tracks(captions: captions, screens: screens);
