@@ -24,7 +24,7 @@ class TrackStyle {
 
   static TrackStyle of(TrackKind kind) => switch (kind) {
         TrackKind.caption => const TrackStyle(
-            'Captions', BezelIcons.caption, 32, Color(0xFF5B3E12), Color(0xFFE9A83B)),
+            'Text', BezelIcons.text, 32, Color(0xFF5B3E12), Color(0xFFE9A83B)),
         TrackKind.screen => const TrackStyle(
             'Screen', BezelIcons.screenClip, 48, Color(0xFF123F3C), Color(0xFF3CC4B5)),
         TrackKind.motion => const TrackStyle(
