@@ -21,6 +21,11 @@ const shortcutGroups = <String, List<ShortcutInfo>>{
     ShortcutInfo('Ctrl C  Ctrl V', 'Copy / paste at the playhead'),
     ShortcutInfo('Ctrl Z  Ctrl Shift Z', 'Undo / redo'),
   ],
+  'Text': [
+    ShortcutInfo('T', 'Text tool: click the canvas to add text, drag for a set width'),
+    ShortcutInfo('Double-click', 'Type in a text box; highlight words to restyle them'),
+    ShortcutInfo('Esc', 'Finish typing / deselect'),
+  ],
   'Device': [
     ShortcutInfo('M', 'Switch between Move and Turn'),
     ShortcutInfo('F', 'Face the front'),
@@ -28,7 +33,7 @@ const shortcutGroups = <String, List<ShortcutInfo>>{
     ShortcutInfo('0', 'Zoom to fit'),
   ],
   'Panels': [
-    ShortcutInfo('1 – 5', 'Device, Media, Text, Motion, Audio'),
+    ShortcutInfo('1 – 5', 'Device, Media, Text tool, Motion, Audio'),
     ShortcutInfo('Esc', 'Close the panel / deselect'),
     ShortcutInfo('Ctrl \\', 'Hide all panels'),
   ],
