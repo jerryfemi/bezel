@@ -10,6 +10,7 @@ import '../state/editor_layout.dart';
 import '../state/editor_tool.dart';
 import '../state/scene_commands.dart';
 import 'shortcut_sheet.dart';
+import '../../text/state/text_actions.dart';
 
 /// Editor keyboard shortcuts (listed in shortcut_list.dart for the ? sheet).
 /// Listened for app-wide, so they work whatever was clicked last (the 3D
@@ -148,10 +149,13 @@ class _EditorShortcutsState extends ConsumerState<EditorShortcuts> {
         SceneCommands(ref).toggleMove();
       case LogicalKeyboardKey.keyF:
         SceneCommands(ref).faceFront();
+      case LogicalKeyboardKey.keyT:
+        TextActions(ref).togglePlacing();
       case LogicalKeyboardKey.escape:
         ref.read(activeToolProvider.notifier).close();
         ref.read(exportSheetOpenProvider.notifier).state = false;
         actions.select(null);
+        TextActions(ref).deselect();
       default:
         return false;
     }
