@@ -5,13 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../editor/state/active_tool_provider.dart';
-import '../../editor/state/editor_tool.dart';
 import '../../editor/state/scene_provider.dart';
 import '../../motion/state/selected_keyframe_provider.dart';
 import '../../motion/state/timeline_provider.dart';
 import '../../motion/state/timeline_zoom_provider.dart';
-import '../../tools/text/caption_provider.dart';
+import '../../text/state/text_actions.dart';
+import '../../text/state/text_selection.dart';
 import '../model/clips.dart';
 import '../model/media_asset.dart';
 import '../model/tracks.dart';
@@ -163,10 +162,10 @@ class _Tracks extends ConsumerWidget {
           pixelsPerSecond: pps,
           faceFor: (c) => CaptionFace(clip: c as CaptionClip),
           onDoubleTap: (c) {
-            // Open the Text panel on this caption, at its first frame.
+            // Go to the clip and start typing in its first box.
             actions.seek(c.start);
-            ref.read(activeToolProvider.notifier).open(EditorTool.text);
-            ref.read(captionEditingProvider.notifier).state = null;
+            final boxes = (c as CaptionClip).spec.boxes;
+            if (boxes.isNotEmpty) TextActions(ref).startEditing(TextRef(c.id, boxes.first.id));
           },
         )),
       ),
