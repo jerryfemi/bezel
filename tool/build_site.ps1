@@ -8,11 +8,17 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 Write-Host '1/4  Landing page (jaspr build)'
+$old = Join-Path $root 'landing/build/jaspr'
+if (Test-Path $old) { Remove-Item $old -Recurse -Force }
 Push-Location (Join-Path $root 'landing')
 dart pub get
 jaspr build
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'jaspr build failed' }
 Pop-Location
+# jaspr can print a server error yet still exit 0, so check the output exists.
+if (-not (Test-Path (Join-Path $root 'landing/build/jaspr/index.html'))) {
+  throw 'jaspr build made no index.html (is something else using port 8080?)'
+}
 
 Write-Host '2/4  Studio (flutter build web, under /app/)'
 Push-Location $root
