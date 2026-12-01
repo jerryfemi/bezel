@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/bezel_type.dart';
 import '../../motion/widgets/format_time.dart';
 import '../../motion/widgets/keyframe_inspector.dart';
-import '../../tools/text/text_panel.dart';
+import '../../text/inspector/text_inspector.dart';
 import '../model/clips.dart';
 import '../state/assets_provider.dart';
 import '../state/playhead_provider.dart';
@@ -31,7 +31,7 @@ class ClipInspector extends ConsumerWidget {
 
     final when = '${formatClipTime(clip.start)} – ${formatClipTime(clip.end)}';
     if (clip is CaptionClip) {
-      return InspectorPanel(title: 'Caption', subtitle: when, child: const TextPanel());
+      return TextInspector(when: when);
     }
 
     final media = clip as MediaClip;
