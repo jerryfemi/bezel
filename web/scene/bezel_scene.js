@@ -68,8 +68,10 @@ function mount(host, onPose, onTime, onPosition) {
   backdrop = createBackdrop(stage, pivot);
   stage.resize();
 
-  // A click (not a drag) on the phone's screen: Flutter offers the file picker.
+  // A click (not a drag) in the 3D view. On the phone's empty screen Flutter
+  // offers the file picker; anywhere else it clears the selection.
   let onScreenTap = null;
+  let onBackgroundTap = null;
   const ray = new THREE.Raycaster();
   const el = stage.renderer.domElement;
   let down = null;
@@ -77,15 +79,17 @@ function mount(host, onPose, onTime, onPosition) {
   el.addEventListener('pointerup', (e) => {
     const d = down;
     down = null;
-    if (!d || !device || !onScreenTap || orbit.mode === 'move' || stage.locked) return;
-    if (tracks.screens.length) return; // the prompt only shows on an empty screen
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) return;
-    const box = el.getBoundingClientRect();
-    const p = new THREE.Vector2(
-      ((e.clientX - box.left) / box.width) * 2 - 1,
-      -((e.clientY - box.top) / box.height) * 2 + 1);
-    ray.setFromCamera(p, stage.camera);
-    if (ray.intersectObjects(device.parts.screen, true).length) onScreenTap();
+    if (!d || stage.locked || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) return;
+    const emptyScreen = device && onScreenTap && orbit.mode !== 'move' && !tracks.screens.length;
+    if (emptyScreen) {
+      const box = el.getBoundingClientRect();
+      const p = new THREE.Vector2(
+        ((e.clientX - box.left) / box.width) * 2 - 1,
+        -((e.clientY - box.top) / box.height) * 2 + 1);
+      ray.setFromCamera(p, stage.camera);
+      if (ray.intersectObjects(device.parts.screen, true).length) { onScreenTap(); return; }
+    }
+    onBackgroundTap?.();
   });
 
   return {
@@ -118,7 +122,7 @@ function mount(host, onPose, onTime, onPosition) {
     /** Opens the browser's file picker. Resolves with {name, type, bytes} or null. */
     pickFile(accept) { return pickFile(accept); },
     /**
-     * JSON {captions: [{id, start, end, headline, ...}], screens: [{id, start, end,
+     * JSON {captions: [{id, start, end, boxes: [...]}], screens: [{id, start, end,
      * assetId, inPoint, volume, muted, fadeIn, fadeOut}], audio: [same as screens],
      * mutedTracks: ['screen' | 'audio', ...]}, each in time order.
      */
@@ -133,8 +137,8 @@ function mount(host, onPose, onTime, onPosition) {
       audio.setClips(tracks.audio);
       player.refresh();
     },
-    /** Hides `part` of caption `id` while it is typed on the canvas (null id: none). */
-    setCaptionEditing(id, part) { backdrop.setEditing(id, part); },
+    /** Hides text box `boxId` of clip `clipId` while it is typed on the canvas (null: none). */
+    setCaptionEditing(clipId, boxId) { backdrop.setEditing(clipId, boxId); },
     setPose(turn, tilt, zoomLevel) {
       if (zoomLevel != null) zoom.set(zoomLevel);
       orbit.setPose(turn, tilt);
@@ -145,7 +149,9 @@ function mount(host, onPose, onTime, onPosition) {
     setBackground(json) { return backdrop.setBackground(JSON.parse(json)); },
     /** fn(): the user clicked the phone's screen. */
     onScreenTap(fn) { onScreenTap = fn; },
-    /** fn(json | null): {id, head, sub}: the caption on screen; bounds {x, y, w, h} as fractions of the frame. */
+    /** fn(): a click (not a drag) anywhere else in the 3D view. */
+    onBackgroundTap(fn) { onBackgroundTap = fn; },
+    /** fn(json): [{clip, box, x, y, w, h}]: the text boxes on screen, as fractions of the frame. */
     onCaptionBounds(fn) { backdrop.onCaptionBounds(fn); },
     /** JSON: {angle: degrees, intensity: 0..1, reflections: bool}. */
     setLight(json) { applyLight(stage, JSON.parse(json)); },
