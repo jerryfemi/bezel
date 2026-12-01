@@ -39,7 +39,7 @@ Map<String, dynamic> captureProject(Ref ref) {
     'frame': ref.read(frameShapeProvider).name,
     'pose': {'turn': pose.turn, 'tilt': pose.tilt, 'zoom': pose.zoom},
     'position': {'x': position.x, 'y': position.y},
-    'background': {'style': bg.style.name, 'swatch': bg.swatch.name, 'image': bg.imageName},
+    'background': {'style': bg.style.name, 'swatch': bg.swatch.name, 'color': bg.swatch.hex, 'image': bg.imageName},
     'light': ref.read(lightProvider).toMap(),
     'timeline': ref.read(timelineProvider).toMap(),
     'tracks': tracks.toMap(),
@@ -64,7 +64,7 @@ Future<void> restoreProject(Ref ref, ProjectDoc doc) async {
   final bg = doc.section('background') ?? const {};
   ref.read(backgroundProvider.notifier).load(
         _enum(BackgroundStyle.values, bg['style'], BackgroundStyle.spotlight),
-        sceneBackgrounds.firstWhere((s) => s.name == bg['swatch'], orElse: () => defaultBackground),
+        backgroundFrom(bg['swatch'], bg['color']),
         imageName: bg['image'] as String?,
         imageBytes: ProjectStore.media(doc.id, MediaSlot.background),
       );
