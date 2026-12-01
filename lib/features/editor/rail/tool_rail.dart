@@ -10,6 +10,7 @@ import '../state/editor_tool.dart';
 import '../state/scene_commands.dart';
 import '../state/scene_provider.dart';
 import 'rail_button.dart';
+import '../../text/state/text_selection.dart';
 
 /// The left rail: one button per tool (its panel opens beside the rail),
 /// then the Move toggle. The video's shape is in the right panel.
@@ -19,6 +20,7 @@ class ToolRail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activeToolProvider);
+    final placing = ref.watch(textPlacingProvider);
     final moving =
         ref.watch(sceneInteractionModeProvider) == SceneInteractionMode.move;
 
@@ -34,7 +36,7 @@ class ToolRail extends ConsumerWidget {
             RailButton(
               icon: tool.icon,
               label: tool.label,
-              selected: tool == active,
+              selected: tool == EditorTool.text ? placing : tool == active,
               tooltip:
                   '${tool.label}  ·  ${EditorTool.values.indexOf(tool) + 1}',
               onTap: () {
