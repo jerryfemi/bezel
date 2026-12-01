@@ -1,24 +1,26 @@
 {
   "hosting": {
-    "site": "bezel-3d",
-    "public": "build/web",
+    "site": "bezel",
+    "public": "build/site",
+    "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "redirects": [{ "source": "/app", "destination": "/app/home", "type": 301 }],
+    "rewrites": [{ "source": "/app/**", "destination": "/app/index.html" }],
     "headers": [
       {
-        "source": "/scene/bezel_scene.*.js",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-      },
-      {
-        "source": "/devices/**",
+        "source": "/app/devices/**",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
       },
       {
-        "source": "/index.html",
+        "source": "/images/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      },
+      {
+        "source": "**/*.html",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
-        "source": "/flutter_bootstrap.js",
+        "source": "/app/flutter_bootstrap.js",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ]
