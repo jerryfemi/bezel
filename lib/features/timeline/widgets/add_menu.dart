@@ -12,7 +12,7 @@ import 'track_style.dart';
 /// What can be added to the timeline. Each new kind makes its track appear.
 enum AddItem {
   screen('Screenshot or recording', TrackKind.screen),
-  caption('Caption', TrackKind.caption),
+  caption('Text', TrackKind.caption),
   motion('Motion', TrackKind.motion),
   audio('Audio', TrackKind.audio);
 
@@ -21,13 +21,13 @@ enum AddItem {
   final String label;
   final TrackKind track;
 
-  /// Captions and sound start at the playhead; screens open the picker;
+  /// Text and sound start at the playhead; screens open the picker;
   /// motion opens the presets.
   void run(WidgetRef ref) {
     final actions = TimelineActions(ref);
     switch (this) {
       case AddItem.screen:
-        actions.importMedia();
+        actions.addScreen();
       case AddItem.caption:
         actions.addCaption();
       case AddItem.motion:
