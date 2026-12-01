@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/bezel_colors.dart';
 import '../../scene3d/scene_specs.dart';
 import '../../scene3d/scene_view.dart';
+import '../../text/canvas/text_layer.dart';
 import '../../tools/background/background_provider.dart';
 import '../state/frame_shape.dart';
 import '../state/scene_bootstrap.dart';
-import 'caption_overlay.dart';
 import 'checkerboard.dart';
 
 /// The export frame: the 3D view, sized to the chosen shape and centred.
@@ -51,7 +51,7 @@ class SceneFrame extends ConsumerWidget {
                     attachScene(ref, scene, GoRouterState.of(context).pathParameters['id']!),
               ),
             ),
-            const Positioned.fill(child: CaptionOverlay()),
+            const Positioned.fill(child: TextLayer()),
           ]),
         ),
       );
