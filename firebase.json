@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "bezel-2ebea",
+    "site": "bezel-3d",
     "public": "build/site",
     "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
