@@ -7,7 +7,6 @@ import 'audio/audio_panel.dart';
 import 'device/device_panel.dart';
 import 'media/media_library_panel.dart';
 import 'pose/pose_panel.dart';
-import 'text/text_panel.dart';
 
 /// Picks the panel content for a rail tool.
 class ToolPanelBody extends StatelessWidget {
@@ -24,7 +23,8 @@ class ToolPanelBody extends StatelessWidget {
           PanelSection(title: 'Angle', child: PosePanel()),
         ]),
       EditorTool.media => const MediaLibraryPanel(),
-      EditorTool.text => const TextPanel(),
+      // Text has no panel: it turns on click-to-place (see ActiveToolNotifier).
+      EditorTool.text => const SizedBox.shrink(),
       EditorTool.motion => const PresetListPanel(),
       EditorTool.audio => const AudioPanel(),
     };
