@@ -1,4 +1,4 @@
-import '../../scene3d/scene_specs.dart';
+import '../../text/model/text_spec.dart';
 
 /// The rows of the timeline, top to bottom.
 enum TrackKind { caption, screen, motion, audio }
@@ -12,7 +12,7 @@ abstract class TimedClip {
   bool covers(double t) => t >= start && t < end;
 }
 
-/// A caption shown from [start] to [end].
+/// Text boxes shown from [start] to [end] (the Text track).
 class CaptionClip extends TimedClip {
   CaptionClip({required this.id, required this.start, required this.end, required this.spec});
 
@@ -22,9 +22,9 @@ class CaptionClip extends TimedClip {
   final double start;
   @override
   final double end;
-  final CaptionSpec spec;
+  final TextSpec spec;
 
-  CaptionClip copyWith({String? id, double? start, double? end, CaptionSpec? spec}) => CaptionClip(
+  CaptionClip copyWith({String? id, double? start, double? end, TextSpec? spec}) => CaptionClip(
       id: id ?? this.id, start: start ?? this.start, end: end ?? this.end, spec: spec ?? this.spec);
 
   Map<String, Object?> toMap() => {'id': id, 'start': start, 'end': end, ...spec.toMap()};
@@ -33,7 +33,7 @@ class CaptionClip extends TimedClip {
         id: m['id'] as String,
         start: (m['start'] as num).toDouble(),
         end: (m['end'] as num).toDouble(),
-        spec: CaptionSpec.fromMap(m),
+        spec: TextSpec.fromMap(m),
       );
 }
 
