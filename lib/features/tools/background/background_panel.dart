@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/bezel_type.dart';
+import '../../../core/widgets/color_code_field.dart';
 import '../../../core/widgets/panel_section.dart';
 import '../../../core/widgets/segmented_control.dart';
 import '../../../core/widgets/swatch_button.dart';
@@ -52,16 +53,24 @@ class BackgroundPanel extends ConsumerWidget {
           _ => 'Colour',
         },
         trailing: Text(bg.swatch.name, style: BezelType.label),
-        child: Wrap(children: [
-          for (final swatch in sceneBackgrounds)
-            SwatchButton(
-              color: swatch.color,
-              label: swatch.name,
-              round: false,
-              size: 34,
-              selected: swatch == bg.swatch,
-              onTap: () => notifier.setSwatch(swatch),
-            ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Wrap(children: [
+            for (final swatch in sceneBackgrounds)
+              SwatchButton(
+                color: swatch.color,
+                label: swatch.name,
+                round: false,
+                size: 34,
+                selected: swatch == bg.swatch,
+                onTap: () => notifier.setSwatch(swatch),
+              ),
+          ]),
+          const SizedBox(height: 10),
+          // Any colour: hex, ARGB or rgb values.
+          ColorCodeField(
+            value: bg.swatch.color,
+            onChanged: (c) => notifier.setSwatch(SceneBackground.custom(c)),
+          ),
         ]),
       ),
     ]);
