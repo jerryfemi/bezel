@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../editor/state/scene_provider.dart';
 import '../../motion/state/timeline_provider.dart';
-import '../../scene3d/scene_specs.dart';
+import '../../text/model/text_spec.dart';
 import '../model/clip_ops.dart' as ops;
 import '../model/clips.dart';
 import '../model/media_asset.dart';
@@ -33,7 +33,7 @@ class TracksNotifier extends Notifier<Tracks> {
 
   /// Adds a caption at [at] (default: the playhead) in the first free space.
   /// The very first caption spans the whole clip.
-  CaptionClip addCaption(CaptionSpec spec, {double? at}) {
+  CaptionClip addCaption(TextSpec spec, {double? at}) {
     final double start;
     final double length;
     if (state.captions.isEmpty) {
@@ -111,7 +111,7 @@ class TracksNotifier extends Notifier<Tracks> {
 
   // ---- Editing ------------------------------------------------------------
 
-  void updateCaption(String id, CaptionSpec Function(CaptionSpec spec) change) {
+  void updateCaption(String id, TextSpec Function(TextSpec spec) change) {
     _set(state.copyWith(captions: [
       for (final c in state.captions) c.id == id ? c.copyWith(spec: change(c.spec)) : c,
     ]));
