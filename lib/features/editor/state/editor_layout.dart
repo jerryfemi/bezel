@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/bezel_metrics.dart';
 import '../../motion/state/selected_keyframe_provider.dart';
+import '../../motion/state/timeline_provider.dart';
 import '../../timeline/state/playhead_provider.dart';
 import '../../timeline/state/tracks_provider.dart';
 import '../../timeline/state/shown_tracks.dart';
@@ -29,8 +30,29 @@ final hasSelectionProvider = Provider<bool>((ref) {
 /// Ctrl+\ hides every panel, leaving just the frame.
 final chromeHiddenProvider = StateProvider<bool>((ref) => false);
 
-/// The timeline folds down to its toolbar.
-final timelineFoldedProvider = StateProvider<bool>((ref) => false);
+/// The timeline folds down to its toolbar. It starts folded, opens by
+/// itself the first time sound or motion is added, and otherwise stays how
+/// the user left it.
+class TimelineFoldNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.listen(tracksProvider.select((t) => t.audio.isNotEmpty), (was, now) {
+      if (now && was == false) state = false;
+    });
+    ref.listen(timelineProvider.select((m) => m.keyframes.isNotEmpty), (was, now) {
+      if (now && was == false) state = false;
+    });
+    return true;
+  }
+
+  void toggle() => state = !state;
+
+  /// Opening a project: open if it has sound or motion, folded otherwise.
+  void fit() => state =
+      ref.read(tracksProvider).audio.isEmpty && ref.read(timelineProvider).keyframes.isEmpty;
+}
+
+final timelineFoldedProvider = NotifierProvider<TimelineFoldNotifier, bool>(TimelineFoldNotifier.new);
 
 /// Room the canvas keeps clear of the rail, panels and timeline, so the
 /// frame always sits in the open space between them.
