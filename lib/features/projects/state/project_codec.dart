@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../editor/state/editor_layout.dart';
 import '../../editor/state/frame_shape.dart';
 import '../../editor/state/project_title_provider.dart';
 import '../../editor/state/scene_bootstrap.dart';
@@ -9,6 +10,7 @@ import '../../scene3d/device_catalog.dart';
 import '../../scene3d/scene_position.dart';
 import '../../scene3d/scene_pose.dart';
 import '../../scene3d/scene_specs.dart';
+import '../../text/state/text_selection.dart';
 import '../../timeline/model/tracks.dart';
 import '../../timeline/state/assets_provider.dart';
 import '../../timeline/state/edit_history.dart';
@@ -18,7 +20,6 @@ import '../../tools/background/background_provider.dart';
 import '../../tools/background/scene_backgrounds.dart';
 import '../../tools/device/device_selection.dart';
 import '../../tools/light/light_provider.dart';
-import '../../tools/text/caption_provider.dart';
 import '../data/project_store.dart';
 import '../model/project_doc.dart';
 import 'legacy_tracks.dart';
@@ -57,7 +58,9 @@ Future<void> restoreProject(Ref ref, ProjectDoc doc) async {
   scene?.seek(0);
   ref.read(playheadProvider.notifier).state = 0;
   ref.read(selectedClipProvider.notifier).state = null;
-  ref.read(captionEditingProvider.notifier).state = null;
+  ref.read(editingTextProvider.notifier).state = null;
+  ref.read(selectedTextProvider.notifier).state = null;
+  ref.read(textPlacingProvider.notifier).state = false;
   ref.read(projectTitleProvider.notifier).state = doc.title;
   ref.read(frameShapeProvider.notifier).state = _enum(FrameShape.values, d['frame'], FrameShape.landscape);
 
@@ -112,6 +115,7 @@ Future<void> restoreProject(Ref ref, ProjectDoc doc) async {
   scene?.setPosition(ScenePosition(x: p('x'), y: p('y')));
   scene?.seek(0);
   ref.read(editHistoryProvider.notifier).clear();
+  ref.read(timelineFoldedProvider.notifier).fit();
 }
 
 T _enum<T extends Enum>(List<T> values, Object? name, T fallback) {
