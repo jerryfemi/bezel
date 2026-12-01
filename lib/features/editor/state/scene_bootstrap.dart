@@ -6,6 +6,7 @@ import '../../timeline/state/tracks_provider.dart';
 import '../../tools/media/screen_media_provider.dart';
 import '../../scene3d/scene_controller.dart';
 import '../../scene3d/scene_pose.dart';
+import '../../text/state/text_actions.dart';
 import 'scene_provider.dart';
 
 /// The pose a new project opens in: straight on.
@@ -21,6 +22,8 @@ Future<void> attachScene(WidgetRef ref, SceneController scene, String projectId)
   scene.onScreenTap = () {
     if (ref.read(tracksProvider).screens.isEmpty) ref.read(screenMediaProvider.notifier).pick();
   };
+  // Clicking the background (not dragging the device) clears the selection.
+  scene.onBackgroundTap = () => TextActions(ref).deselect();
   // Providers that depend on the playback position read it from here.
   scene.time.addListener(() => ref.read(playheadProvider.notifier).state = scene.time.value);
   await ref.read(projectsProvider.notifier).enter(projectId);
