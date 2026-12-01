@@ -14,26 +14,21 @@ import 'scene_specs.dart';
 class SceneController {
   SceneController(this._handle) {
     void bounds(JSString? json) {
-      if (json == null) {
-        captionBounds.value = null;
-        return;
-      }
-      final b = jsonDecode(json.toDart) as Map<String, dynamic>;
-      Rect? rect(Object? r) {
-        if (r is! Map) return null;
-        double n(String k) => (r[k] as num).toDouble();
-        return Rect.fromLTWH(n('x'), n('y'), n('w'), n('h'));
-      }
-
-      captionBounds.value = (
-        id: b['id'] as String?,
-        head: rect(b['head']),
-        sub: rect(b['sub']),
-      );
+      final list = json == null ? const [] : jsonDecode(json.toDart) as List;
+      textBounds.value = [
+        for (final b in list.cast<Map>())
+          TextBounds(
+            clipId: b['clip'] as String,
+            boxId: b['box'] as String,
+            rect: Rect.fromLTWH((b['x'] as num).toDouble(), (b['y'] as num).toDouble(),
+                (b['w'] as num).toDouble(), (b['h'] as num).toDouble()),
+          ),
+      ];
     }
 
     _handle.onCaptionBounds(bounds.toJS);
     _handle.onScreenTap((() => onScreenTap?.call()).toJS);
+    _handle.onBackgroundTap((() => onBackgroundTap?.call()).toJS);
   }
 
   final SceneHandle _handle;
@@ -51,11 +46,12 @@ class SceneController {
   /// Called when the user clicks the phone's empty screen.
   void Function()? onScreenTap;
 
-  /// The caption on screen right now: its clip id and where its headline and
-  /// subtitle sit, as fractions of the frame. Null when no caption shows.
-  final captionBounds = ValueNotifier<({String? id, Rect? head, Rect? sub})?>(
-    null,
-  );
+  /// Called when the user clicks anywhere else in the 3D view (not a drag).
+  void Function()? onBackgroundTap;
+
+  /// The text boxes on screen right now and where each sits, as fractions
+  /// of the frame.
+  final textBounds = ValueNotifier<List<TextBounds>>(const []);
 
   Future<DeviceProfile> loadDevice(String baseUrl, {String? finishId}) async {
     final json = await _handle.loadDevice(baseUrl, finishId).toDart;
@@ -108,9 +104,9 @@ class SceneController {
   /// Sends every caption, screen and audio clip (see `Tracks.toJson`).
   void setTracks(String json) => _handle.setTracks(json);
 
-  /// Hides [part] of caption [id] while it is typed on the canvas.
-  void setCaptionEditing(String? id, String? part) =>
-      _handle.setCaptionEditing(id, part);
+  /// Hides text box [boxId] of clip [clipId] while it is typed on the canvas.
+  void setTextEditing(String? clipId, String? boxId) =>
+      _handle.setCaptionEditing(clipId, boxId);
 
   void setPose(ScenePose next) =>
       _handle.setPose(next.turn, next.tilt, next.zoom);
@@ -161,6 +157,15 @@ class SceneController {
     position.dispose();
     time.dispose();
     playing.dispose();
-    captionBounds.dispose();
+    textBounds.dispose();
   }
+}
+
+/// Where one text box is drawn, as fractions of the frame.
+class TextBounds {
+  const TextBounds({required this.clipId, required this.boxId, required this.rect});
+
+  final String clipId;
+  final String boxId;
+  final Rect rect;
 }
