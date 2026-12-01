@@ -9,7 +9,7 @@ import '../../motion/widgets/format_time.dart';
 import '../model/clips.dart';
 import '../model/media_asset.dart';
 
-/// Inside a caption clip: its headline.
+/// Inside a text clip: what its boxes say.
 class CaptionFace extends StatelessWidget {
   const CaptionFace({super.key, required this.clip});
 
@@ -17,13 +17,13 @@ class CaptionFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = clip.spec.headline.trim().isEmpty ? clip.spec.subtitle : clip.spec.headline;
+    final text = clip.spec.label;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          text.isEmpty ? 'Caption' : text,
+          text.isEmpty ? 'Text' : text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: BezelType.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
