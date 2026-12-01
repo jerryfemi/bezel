@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../editor/state/active_tool_provider.dart';
+import '../../editor/state/editor_tool.dart';
 import '../../editor/state/scene_provider.dart';
 import '../../motion/state/segment_loop_provider.dart';
 import '../../motion/state/selected_keyframe_provider.dart';
 import '../../motion/state/timeline_provider.dart';
 import '../../tools/media/screen_media_provider.dart';
-import '../../tools/text/caption_provider.dart';
+import '../../text/state/text_actions.dart';
+import '../../text/state/text_selection.dart';
 import '../model/clips.dart';
 import '../model/clip_ops.dart' as ops;
 import '../model/tracks.dart';
@@ -25,6 +28,11 @@ class TimelineActions {
   double get _t => ref.read(playheadProvider);
 
   void select(ClipRef? clip) {
+    // A box stays selected only while its own text clip is.
+    if (clip?.track != TrackKind.caption || ref.read(selectedTextProvider)?.clipId != clip?.id) {
+      TextActions(ref).stopEditing();
+      ref.read(selectedTextProvider.notifier).state = null;
+    }
     ref.read(selectedClipProvider.notifier).state = clip;
     if (clip != null) {
       ref.read(selectedKeyframeProvider.notifier).state = null;
@@ -72,8 +80,13 @@ class TimelineActions {
     }
   }
 
-  /// Deletes the selected clip, or the selected keyframe.
+  /// Deletes the selected text box, clip, or keyframe.
   void delete() {
+    final text = ref.read(selectedTextProvider);
+    if (text != null && !ref.read(tracksProvider).isLocked(TrackKind.caption)) {
+      TextActions(ref).deleteBox(text);
+      return;
+    }
     final selected = ref.read(selectedClipProvider);
     final locked = ref.read(tracksProvider).lockedTracks;
     if (selected != null) {
@@ -88,12 +101,8 @@ class TimelineActions {
     }
   }
 
-  void addCaption() {
-    final previous = ref.read(tracksProvider).captions;
-    final spec = previous.isEmpty ? CaptionNotifier.defaults : previous.last.spec;
-    final clip = ref.read(tracksProvider.notifier).addCaption(spec, at: _t);
-    select(ClipRef(TrackKind.caption, clip.id));
-  }
+  /// Adds a text box near the top left and starts typing in it.
+  void addCaption() => TextActions(ref).addBox(0.08, 0.1);
 
   Future<void> addScreen() => ref.read(screenMediaProvider.notifier).addAnother();
 
@@ -107,15 +116,22 @@ class TimelineActions {
     select(ClipRef(TrackKind.audio, clip.id));
   }
 
-  /// Opens the picker and adds the file to the project's media. A first
-  /// screenshot or recording also goes straight onto the empty screen.
+  /// Opens the picker and adds the file to the Media panel only, which
+  /// opens to show it. Tap it there (or its +) to put it on the device.
   Future<void> importMedia() async {
     final file = await ref.read(sceneControllerProvider)?.pickFile('image/*,video/*');
     if (file == null) return;
-    final asset = await ref
-        .read(assetsProvider.notifier)
-        .add(name: file.name, mimeType: file.type, bytes: file.bytes);
-    if (ref.read(tracksProvider).screens.isEmpty) placeAsset(asset, at: 0);
+    await ref.read(assetsProvider.notifier).add(name: file.name, mimeType: file.type, bytes: file.bytes);
+    ref.read(activeToolProvider.notifier).open(EditorTool.media);
+  }
+
+  /// Opens the picker and adds a sound to the Audio panel only. Tap it there
+  /// (or its +) to put it on the timeline.
+  Future<void> importAudio() async {
+    final file = await ref.read(sceneControllerProvider)?.pickFile('audio/*,video/*');
+    if (file == null) return;
+    await ref.read(assetsProvider.notifier).add(name: file.name, mimeType: file.type, bytes: file.bytes);
+    ref.read(activeToolProvider.notifier).open(EditorTool.audio);
   }
 
   /// Puts [asset] on its track (sound on Audio, the rest on Screen) at [at],
